@@ -45,6 +45,7 @@ smearor-commons-color = { workspace = true, features = ["cairo"] }
 smearor-commons-drawing = { workspace = true, features = ["gtk4"] }
 smearor-wrot-rotation.workspace = true
 tangible-objects-model.workspace = true
+smearor-commons-font = { workspace = true, features = ["fontconfig"] }
 smearor-commons-geometry = { workspace = true, features = ["cairo"] }
 thiserror.workspace = true
 tokio.workspace = true
@@ -52,4 +53,3 @@ toml.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 unic-langid.workspace = true
-yeslogic-fontconfig-sys.workspace = true

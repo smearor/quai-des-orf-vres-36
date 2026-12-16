@@ -32,7 +32,6 @@ miette = "7.6"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 fontdb = "0.23"
-yeslogic-fontconfig-sys = "6"
 librsvg = "2.63"
 rustybuzz = "0.20"
 signal-hook = "0.4"
@@ -40,6 +39,7 @@ smearor-commons-animation = { git = "https://github.com/smearor/smearor-commons.
 smearor-commons-buffer = { git = "https://github.com/smearor/smearor-commons.git" }
 smearor-commons-color = { git = "https://github.com/smearor/smearor-commons.git" }
 smearor-commons-drawing = { git = "https://github.com/smearor/smearor-commons.git" }
+smearor-commons-font = { git = "https://github.com/smearor/smearor-commons.git" }
 smearor-commons-geometry = { git = "https://github.com/smearor/smearor-commons.git" }
 smearor-commons-noise = { git = "https://github.com/smearor/smearor-commons.git" }
 # gtk
