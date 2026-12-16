@@ -1,7 +1,7 @@
 //! `tools` - the tools drawer's screenshot actions.
 
 use crate::l10n::L10n;
-use crate::l10n::LabelKey;
+use crate::labels::Labels;
 use crate::mcp_bridge;
 use crate::ui::map_scene::controls::widgets::action_row;
 use gtk4::Orientation;
@@ -19,7 +19,7 @@ pub(crate) fn tools_list(l10n: &L10n) -> gtk4::Box {
         .margin_start(10)
         .margin_end(10)
         .build();
-    let shot_all = action_row(&l10n.msg_key(LabelKey("controls-shot-all")));
+    let shot_all = action_row(l10n, Labels::ControlsShotAll);
     shot_all.connect_clicked(move |_| {
         debug!("tools menu: take-screenshot clicked");
         // Schedules on after-paint: the menu toggle just
@@ -27,7 +27,7 @@ pub(crate) fn tools_list(l10n: &L10n) -> gtk4::Box {
         mcp_bridge::save_shot(None);
     });
     list.append(&shot_all);
-    let shot_area = action_row(&l10n.msg_key(LabelKey("controls-shot-area")));
+    let shot_area = action_row(l10n, Labels::ControlsShotArea);
     shot_area.connect_clicked(move |_| {
         debug!("tools menu: select-area clicked, arming");
         mcp_bridge::arm_area_shot();

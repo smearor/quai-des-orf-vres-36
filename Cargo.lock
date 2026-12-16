@@ -916,16 +916,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fluent"
-version = "0.17.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8137a6d5a2c50d6b0ebfcb9aaa91a28154e0a70605f112d30cb0cd4a78670477"
-dependencies = [
- "fluent-bundle",
- "unic-langid",
-]
-
-[[package]]
 name = "fluent-bundle"
 version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2769,8 +2759,6 @@ dependencies = [
  "async-channel",
  "cairo-rs",
  "clap",
- "fluent",
- "fluent-langneg",
  "futures-lite",
  "gdk4",
  "gio",
@@ -2796,6 +2784,7 @@ dependencies = [
  "smearor-commons-drawing",
  "smearor-commons-font",
  "smearor-commons-geometry",
+ "smearor-commons-i18n",
  "smearor-commons-noise",
  "smearor-commons-xdg",
  "smearor-wrot-rotation",
@@ -2805,7 +2794,6 @@ dependencies = [
  "toml 1.2.1+spec-1.1.0",
  "tracing",
  "tracing-subscriber",
- "unic-langid",
 ]
 
 [[package]]
@@ -3712,7 +3700,7 @@ checksum = "149309498a5f7334b12ddae0cad8aba81ce785fe91755068867e017cf98fee46"
 [[package]]
 name = "smearor-commons-animation"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#fd47195fd04c2c937964ec5a8ff33e2055555289"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
 dependencies = [
  "serde",
  "smearor-commons-geometry",
@@ -3721,7 +3709,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-buffer"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#fd47195fd04c2c937964ec5a8ff33e2055555289"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
 dependencies = [
  "gtk4",
  "serde",
@@ -3733,7 +3721,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-color"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#fd47195fd04c2c937964ec5a8ff33e2055555289"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
 dependencies = [
  "cairo-rs",
  "serde",
@@ -3743,7 +3731,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-drawing"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#fd47195fd04c2c937964ec5a8ff33e2055555289"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
 dependencies = [
  "ab_glyph",
  "ahash",
@@ -3761,7 +3749,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-font"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#fd47195fd04c2c937964ec5a8ff33e2055555289"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
 dependencies = [
  "ab_glyph",
  "serde",
@@ -3774,7 +3762,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-geometry"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#fd47195fd04c2c937964ec5a8ff33e2055555289"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
 dependencies = [
  "ab_glyph",
  "cairo-rs",
@@ -3784,9 +3772,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "smearor-commons-i18n"
+version = "0.1.0"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
+dependencies = [
+ "fluent-bundle",
+ "fluent-langneg",
+ "gtk4",
+ "unic-langid",
+]
+
+[[package]]
 name = "smearor-commons-noise"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#fd47195fd04c2c937964ec5a8ff33e2055555289"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
 dependencies = [
  "serde",
  "smearor-commons-geometry",
@@ -3795,7 +3794,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-xdg"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#fd47195fd04c2c937964ec5a8ff33e2055555289"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
 dependencies = [
  "serde",
  "toml 1.2.1+spec-1.1.0",

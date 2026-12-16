@@ -2,12 +2,11 @@
 //! orientation modes, quit) floating at the screen edge over the
 //! map scene, rotated toward that edge by `smearor-wrot-rotation`.
 
-pub mod mode_option;
 pub mod sections;
 pub mod widgets;
 
 use crate::l10n::L10n;
-use crate::l10n::LabelKey;
+use crate::labels::Labels;
 use crate::mcp_bridge;
 use crate::settings::AppSettings;
 use crate::ui::map_scene::controls::sections::layers::layer_list;
@@ -16,9 +15,10 @@ use crate::ui::map_scene::controls::sections::style::style_list;
 use crate::ui::map_scene::controls::sections::tools::tools_list;
 use crate::ui::map_scene::controls::widgets::clear;
 use crate::ui::map_scene::controls::widgets::drawer_button;
-use gtk4::Align;
 use gtk4::Orientation;
 use gtk4::prelude::*;
+use gtk4::{Align, Button, Separator, ToggleButton};
+use smearor_commons_i18n::fl;
 use smearor_wrot_rotation::RotationWidget;
 use smearor_wrot_rotation::SmearorRotation;
 use std::cell::RefCell;
@@ -98,7 +98,7 @@ fn side_menu(l10n: &Rc<L10n>, settings: &AppSettings, side: &Side) -> RotationWi
     column.append(&drawer);
     // At most one section is open at a time; the toggle it belongs
     // to is tracked here.
-    let open_toggle: Rc<RefCell<Option<gtk4::ToggleButton>>> = Rc::new(RefCell::new(None));
+    let open_toggle: Rc<RefCell<Option<ToggleButton>>> = Rc::new(RefCell::new(None));
 
     // The collapsible bar is a horizontal row sitting above the
     // burger so the button stays at the screen edge in every
@@ -110,9 +110,9 @@ fn side_menu(l10n: &Rc<L10n>, settings: &AppSettings, side: &Side) -> RotationWi
         .visible(false)
         .build();
     column.append(&bar);
-    let burger = gtk4::Button::builder()
+    let burger = Button::builder()
         .icon_name("open-menu-symbolic")
-        .tooltip_text(l10n.msg_key(LabelKey("controls-menu")))
+        .tooltip_text(fl!(l10n, Labels::ControlsMenu))
         .css_classes(["map-controls", settings.map_style.controls_class()])
         .build();
     {
@@ -138,15 +138,15 @@ fn side_menu(l10n: &Rc<L10n>, settings: &AppSettings, side: &Side) -> RotationWi
     }
     column.append(&burger);
 
-    let zoom_in = gtk4::Button::from_icon_name("zoom-in-symbolic");
+    let zoom_in = Button::from_icon_name("zoom-in-symbolic");
     zoom_in.connect_clicked(|_| mcp_bridge::zoom_by(1.25));
     bar.append(&zoom_in);
 
-    let zoom_reset = gtk4::Button::from_icon_name("zoom-original-symbolic");
+    let zoom_reset = Button::from_icon_name("zoom-original-symbolic");
     zoom_reset.connect_clicked(|_| mcp_bridge::reset_view());
     bar.append(&zoom_reset);
 
-    let zoom_out = gtk4::Button::from_icon_name("zoom-out-symbolic");
+    let zoom_out = Button::from_icon_name("zoom-out-symbolic");
     zoom_out.connect_clicked(|_| mcp_bridge::zoom_by(0.8));
     bar.append(&zoom_out);
 
@@ -154,7 +154,8 @@ fn side_menu(l10n: &Rc<L10n>, settings: &AppSettings, side: &Side) -> RotationWi
         let l10n = l10n.clone();
         bar.append(&drawer_button(
             "object-rotate-right-symbolic",
-            &l10n.msg_key(LabelKey("controls-orientation")),
+            Labels::ControlsOrientation,
+            l10n.clone(),
             &drawer,
             &open_toggle,
             move || orientation_list(&l10n).upcast(),
@@ -162,36 +163,27 @@ fn side_menu(l10n: &Rc<L10n>, settings: &AppSettings, side: &Side) -> RotationWi
     }
     {
         let l10n = l10n.clone();
-        bar.append(&drawer_button(
-            "view-list-symbolic",
-            &l10n.msg_key(LabelKey("controls-layers")),
-            &drawer,
-            &open_toggle,
-            move || layer_list(&l10n),
-        ));
+        bar.append(&drawer_button("view-list-symbolic", Labels::ControlsLayers, l10n.clone(), &drawer, &open_toggle, move || {
+            layer_list(&l10n)
+        }));
     }
-    bar.append(&drawer_button(
-        "preferences-color-symbolic",
-        &l10n.msg_key(LabelKey("controls-style")),
-        &drawer,
-        &open_toggle,
-        style_list,
-    ));
+    bar.append(&drawer_button("preferences-color-symbolic", Labels::ControlsStyle, l10n, &drawer, &open_toggle, style_list));
     {
         let l10n = l10n.clone();
         bar.append(&drawer_button(
             "applications-engineering-symbolic",
-            &l10n.msg_key(LabelKey("controls-tools")),
+            Labels::ControlsTools,
+            l10n.clone(),
             &drawer,
             &open_toggle,
             move || tools_list(&l10n).upcast(),
         ));
     }
 
-    bar.append(&gtk4::Separator::new(Orientation::Vertical));
-    let quit = gtk4::Button::builder()
+    bar.append(&Separator::new(Orientation::Vertical));
+    let quit = Button::builder()
         .icon_name("system-shutdown-symbolic")
-        .tooltip_text(l10n.msg_key(LabelKey("controls-quit")))
+        .tooltip_text(fl!(l10n, Labels::ControlsQuit))
         .build();
     quit.connect_clicked(|_| mcp_bridge::quit_app());
     bar.append(&quit);

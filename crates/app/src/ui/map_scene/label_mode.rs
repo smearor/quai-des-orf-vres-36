@@ -5,6 +5,7 @@ use crate::ui::style::PxPos;
 use serde::Deserialize;
 use serde::Serialize;
 use smearor_commons_geometry::RotationRad;
+use smearor_commons_i18n::HasL10nKey;
 use std::f64::consts::FRAC_PI_2;
 use std::str::FromStr;
 
@@ -56,3 +57,12 @@ impl FromStr for LabelMode {
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[error("unknown label_mode {0:?}")]
 pub struct UnknownLabelMode(pub String);
+
+impl HasL10nKey for LabelMode {
+    fn l10n_key(&self) -> &str {
+        match self {
+            Self::Radial => "controls-mode-radial",
+            Self::Screen => "controls-mode-screen",
+        }
+    }
+}

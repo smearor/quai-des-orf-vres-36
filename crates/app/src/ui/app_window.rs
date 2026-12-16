@@ -9,7 +9,7 @@ use crate::anchor_tracker;
 use crate::controller;
 use crate::controller::Controller;
 use crate::l10n::L10n;
-use crate::l10n::LabelKey;
+use crate::labels::Labels;
 use crate::mcp_bridge::publish_map;
 use crate::mcp_bridge::register_scene;
 use crate::mcp_bridge::register_window;
@@ -25,20 +25,22 @@ use crate::ui::map_scene::TwoFingerGesture;
 use crate::ui::map_scene::TwoFingerStep;
 use crate::ui::map_scene::controls;
 use crate::ui::style::PxPos;
-use gdk4::EventSequence;
 use gdk4::EventType;
 use gdk4::ModifierType;
-use glib::MainContext;
+use gdk4::{ButtonEvent, EventSequence};
 use glib::Propagation;
-use gtk4::Align;
+use glib::{MainContext, idle_add_local_once};
 use gtk4::EventControllerLegacy;
 use gtk4::EventControllerScroll;
 use gtk4::EventControllerScrollFlags;
 use gtk4::EventSequenceState;
 use gtk4::GestureClick;
 use gtk4::GestureDrag;
+use gtk4::graphene::Rect;
+use gtk4::{Align, Button, Overlay, Stack};
 use libadwaita as adw;
 use libadwaita::prelude::*;
+use libadwaita::{Application, ApplicationWindow, StatusPage};
 use qdo36_map::GameMap;
 use qdo36_mcp::MapInfo;
 use qdo36_tangibles::AnchorConfig;
@@ -53,6 +55,7 @@ use qdo36_tangibles::TangibleEvent;
 use smearor_commons_geometry::Millimeters;
 use smearor_commons_geometry::RotationRad;
 use smearor_commons_geometry::Vec2;
+use smearor_commons_i18n::fl;
 use tracing::debug;
 use tracing::info;
 use tracing::warn;
@@ -83,19 +86,19 @@ pub struct AppWindow {
 
 impl AppWindow {
     /// Builds the window and kicks off the daemon handshake.
-    pub fn new(app: &adw::Application, settings: AppSettings, l10n: Rc<L10n>) -> Rc<Self> {
-        let window = adw::ApplicationWindow::builder().application(app).build();
+    pub fn new(app: &Application, settings: AppSettings, l10n: Rc<L10n>) -> Rc<Self> {
+        let window = ApplicationWindow::builder().application(app).build();
 
-        let stack = gtk4::Stack::new();
-        let setup = adw::StatusPage::builder()
-            .title(l10n.msg_key(LabelKey("app-title")))
-            .description(l10n.msg_key(LabelKey("daemon-connecting")))
+        let stack = Stack::new();
+        let setup = StatusPage::builder()
+            .title(fl!(l10n, Labels::AppTitle))
+            .description(fl!(l10n, Labels::DaemonConnecting))
             .icon_name("qdo-map-symbolic")
             .build();
         // Continues without the tower: flips to the map on the
         // virtual anchor - a placed tower takes over seamlessly.
-        let continue_button = gtk4::Button::builder()
-            .label(l10n.msg_key(LabelKey("continue-without-tower")))
+        let continue_button = Button::builder()
+            .label(fl!(l10n, Labels::ContinueWithoutTower))
             .halign(Align::Center)
             .css_classes(["pill", "suggested-action"])
             .build();
@@ -112,7 +115,7 @@ impl AppWindow {
         let scene = MapScene::new();
         // The map page carries the on-screen control bar as an
         // overlay at the screen edge (independent of the map camera).
-        let map_page = gtk4::Overlay::new();
+        let map_page = Overlay::new();
         map_page.set_child(Some(scene.widget()));
         for menu in controls(&l10n, &settings) {
             map_page.add_overlay(&menu);
@@ -159,7 +162,7 @@ impl AppWindow {
             // A near-zero drag counts as a click: cancel the mode.
             match drag_start.take() {
                 Some((x, y)) if dx.abs() > 4.0 && dy.abs() > 4.0 => {
-                    let rect = gtk4::graphene::Rect::new(x.min(x + dx) as f32, y.min(y + dy) as f32, dx.abs() as f32, dy.abs() as f32);
+                    let rect = Rect::new(x.min(x + dx) as f32, y.min(y + dy) as f32, dx.abs() as f32, dy.abs() as f32);
                     debug!(x, y, dx, dy, "area shot: capturing rect");
                     // Schedules on after-paint: hiding the rubber
                     // just invalidated the render node cache.
@@ -171,7 +174,7 @@ impl AppWindow {
             // Disarm deferred past the release dispatch so the
             // scene's click gesture still sees the armed flag and
             // skips its station selection.
-            glib::idle_add_local_once(crate::mcp_bridge::disarm_area_shot);
+            idle_add_local_once(crate::mcp_bridge::disarm_area_shot);
         });
         map_page.add_controller(drag);
         stack.add_named(&map_page, Some("map"));
@@ -229,7 +232,7 @@ impl AppWindow {
                 Ok(Err(err)) => {
                     warn!("daemon handshake failed: {err}");
                     let status = match &err {
-                        DaemonError::Connect { .. } => this.l10n.msg_key(LabelKey("daemon-unreachable")),
+                        DaemonError::Connect { .. } => fl!(this.l10n, Labels::DaemonUnreachable),
                         _ => err.to_string(),
                     };
                     this.setup.set_description(Some(&status));
@@ -383,7 +386,7 @@ impl AppWindow {
                             return Propagation::Proceed;
                         }
                         let position = Vec2::new(x, y);
-                        match event.downcast_ref::<gdk4::ButtonEvent>().map(|button| button.button()) {
+                        match event.downcast_ref::<ButtonEvent>().map(|button| button.button()) {
                             Some(gdk4::BUTTON_PRIMARY) => {
                                 mouse_pan.set(Some(position));
                                 gesture.set_state(EventSequenceState::Denied);
@@ -396,7 +399,7 @@ impl AppWindow {
                             _ => {}
                         }
                     }
-                    EventType::ButtonRelease => match event.downcast_ref::<gdk4::ButtonEvent>().map(|button| button.button()) {
+                    EventType::ButtonRelease => match event.downcast_ref::<ButtonEvent>().map(|button| button.button()) {
                         Some(gdk4::BUTTON_PRIMARY) => mouse_pan.set(None),
                         Some(gdk4::BUTTON_SECONDARY) => {
                             mouse_rotate_pivot.set(None);
@@ -507,17 +510,12 @@ impl AppWindow {
             let surface = controller.host().surface(&source).ok();
             controller.set_source(source);
             let status = match surface {
-                Some(surface) => format!(
-                    "{} ({:.0} x {:.0} mm)",
-                    self.l10n.msg_key(LabelKey("daemon-ready")),
-                    surface.width.as_f64(),
-                    surface.height.as_f64()
-                ),
-                None => self.l10n.msg_key(LabelKey("daemon-ready")),
+                Some(surface) => format!("{} ({:.0} x {:.0} mm)", fl!(self.l10n, Labels::DaemonReady), surface.width.as_f64(), surface.height.as_f64()),
+                None => fl!(self.l10n, Labels::DaemonReady),
             };
             (status, surface)
         };
-        let prompt = self.l10n.msg_key(LabelKey("place-tower"));
+        let prompt = fl!(self.l10n, Labels::PlaceTower);
         self.setup.set_description(Some(&format!("{status}\n\n{prompt}")));
         info!("daemon handshake complete");
 
@@ -616,7 +614,7 @@ impl AppWindow {
             compass_pos: Vec2::from_mm(map.bounds().x_max - Millimeters::new(24.0), map.bounds().y_min + Millimeters::new(24.0)),
             style: self.settings.map_style,
             assets: ArtAssets::detect(),
-            anchor_hint: Some(self.l10n.msg_key(LabelKey("tower-missing"))),
+            anchor_hint: Some(fl!(self.l10n, Labels::TowerMissing)),
             block_layout: OnceCell::new(),
             block_shapes: RefCell::new(None),
             decks: OnceCell::new(),

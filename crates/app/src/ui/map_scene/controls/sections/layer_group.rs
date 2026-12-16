@@ -1,8 +1,7 @@
 //! `LayerGroup` - one checkbox group in the layer drawer.
 
-use crate::l10n::HasLabelKey;
-use crate::l10n::LabelKey;
 use crate::ui::map_scene::LayerName;
+use smearor_commons_i18n::HasL10nKey;
 
 /// One checkbox group in the layer drawer: `layer_names()` lists
 /// the group's checkboxes, the i18n heading key resolves through
@@ -41,13 +40,13 @@ impl LayerGroup {
     }
 }
 
-impl HasLabelKey for LayerGroup {
-    fn label_key(&self) -> LabelKey {
-        LabelKey(match self {
+impl HasL10nKey for LayerGroup {
+    fn l10n_key(&self) -> &str {
+        match self {
             Self::Transports => "controls-group-transports",
             Self::Map => "controls-group-map",
             Self::Stations => "controls-group-stations",
             Self::Extras => "controls-group-extras",
-        })
+        }
     }
 }

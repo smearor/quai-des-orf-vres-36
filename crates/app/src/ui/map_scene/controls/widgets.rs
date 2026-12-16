@@ -2,9 +2,13 @@
 
 use crate::l10n::L10n;
 
-use crate::ui::map_scene::controls::mode_option::ModeOption;
-use gtk4::Align;
 use gtk4::prelude::*;
+use gtk4::{Align, Button, Label, ToggleButton, Widget};
+use smearor_commons_i18n::HasL10nKey;
+use smearor_commons_i18n::L10nLoader;
+use smearor_commons_i18n::WidgetI18nExt;
+use smearor_commons_i18n::WithLabelI18nExt;
+use smearor_commons_i18n::fl;
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -21,15 +25,14 @@ pub(crate) fn clear(box_: &gtk4::Box) {
 /// fresh section on each open so its controls mirror live state.
 pub(crate) fn drawer_button(
     icon: &str,
-    tip: &str,
+    tip: impl HasL10nKey,
+    l10n: impl L10nLoader,
     drawer: &gtk4::Box,
-    open_toggle: &Rc<RefCell<Option<gtk4::ToggleButton>>>,
-    build: impl Fn() -> gtk4::Widget + 'static,
-) -> gtk4::ToggleButton {
-    let button = gtk4::ToggleButton::builder().icon_name(icon).build();
-    if !tip.is_empty() {
-        button.set_tooltip_text(Some(tip));
-    }
+    open_toggle: &Rc<RefCell<Option<ToggleButton>>>,
+    build: impl Fn() -> Widget + 'static,
+) -> ToggleButton {
+    let button = ToggleButton::builder().icon_name(icon).build();
+    button.set_tooltip_i18n(l10n, tip);
     let drawer = drawer.clone();
     let open_toggle = open_toggle.clone();
     button.connect_toggled(move |button| {
@@ -56,39 +59,40 @@ pub(crate) fn drawer_button(
 }
 
 /// A section caption inside an overlay popover.
-pub(super) fn menu_heading(text: String) -> gtk4::Label {
-    gtk4::Label::builder()
-        .label(text)
+pub(super) fn menu_heading(l10n: impl L10nLoader, text: impl HasL10nKey) -> Label {
+    Label::builder()
+        .label(fl!(&l10n, text))
         .halign(Align::Start)
         .css_classes(["heading"])
         .margin_top(4)
         .build()
 }
 
-/// Appends a radio row per option; `current` picks the initial
-/// selection and `apply` publishes the picked mode.
-pub(super) fn mode_radios<T: Copy + PartialEq + 'static>(list: &gtk4::Box, l10n: &L10n, current: T, options: &[ModeOption<T>], apply: fn(T)) {
-    let mut group: Option<gtk4::CheckButton> = None;
-    for option in options {
-        let mode = option.mode;
-        let check = gtk4::CheckButton::with_label(&l10n.msg_key(option.label));
-        check.set_active(current == mode);
+/// Appends a toggle button per option in a linked group - radio
+/// semantics with a real touch target; `current` picks the
+/// initial selection and `apply` publishes the picked mode.
+pub(super) fn mode_radios<T: Copy + PartialEq + HasL10nKey + 'static>(list: &gtk4::Box, l10n: &L10n, current: T, options: &[T], apply: fn(T)) {
+    list.add_css_class("linked");
+    let mut group: Option<ToggleButton> = None;
+    for &mode in options {
+        let toggle = ToggleButton::with_label_i18n(l10n, mode);
+        toggle.set_active(current == mode);
         if let Some(first) = &group {
-            check.set_group(Some(first));
+            toggle.set_group(Some(first));
         } else {
-            group = Some(check.clone());
+            group = Some(toggle.clone());
         }
-        check.connect_toggled(move |check| {
-            if check.is_active() {
+        toggle.connect_toggled(move |toggle| {
+            if toggle.is_active() {
                 apply(mode);
             }
         });
-        list.append(&check);
+        list.append(&toggle);
     }
 }
 
 /// A text row button inside an overlay popover menu.
-pub(super) fn action_row(text: &str) -> gtk4::Button {
-    let label = gtk4::Label::builder().label(text).halign(Align::Start).build();
-    gtk4::Button::builder().child(&label).has_frame(false).build()
+pub(super) fn action_row(l10n: impl L10nLoader, text: impl HasL10nKey) -> Button {
+    let label = Label::builder().label(fl!(&l10n, text)).halign(Align::Start).build();
+    Button::builder().child(&label).has_frame(false).build()
 }

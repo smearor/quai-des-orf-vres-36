@@ -2,6 +2,7 @@
 
 use serde::Deserialize;
 use serde::Serialize;
+use smearor_commons_i18n::HasL10nKey;
 use std::str::FromStr;
 
 /// House rendering mode on the tabletop.
@@ -42,3 +43,13 @@ impl FromStr for HouseMode {
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[error("unknown house_mode {0:?}")]
 pub struct UnknownHouseMode(pub String);
+
+impl HasL10nKey for HouseMode {
+    fn l10n_key(&self) -> &str {
+        match self {
+            Self::RadialIso => "controls-mode-radial-iso",
+            Self::Iso => "controls-mode-iso",
+            Self::TopDown => "controls-mode-topdown",
+        }
+    }
+}

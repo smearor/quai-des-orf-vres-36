@@ -5,6 +5,7 @@ mod controller;
 mod fonts;
 mod heading_offset_deg;
 mod l10n;
+mod labels;
 mod layers_config;
 mod mcp_bridge;
 mod settings;
@@ -12,24 +13,27 @@ mod tangible_host;
 mod ui;
 
 use crate::heading_offset_deg::HeadingOffsetDeg;
-use crate::l10n::L10n;
 use crate::settings::AppSettings;
 use crate::ui::app_window::AppWindow;
-use glib::MainContext;
+use clap::Parser;
+use gdk4::Display;
+use glib::{ExitCode, MainContext};
 use gtk4::prelude::*;
+use gtk4::{CssProvider, STYLE_PROVIDER_PRIORITY_APPLICATION, style_context_add_provider_for_display};
 use libadwaita as adw;
+use libadwaita::Application;
 use qdo36_icons::Qdo36Icons;
 use qdo36_map::City;
 use signal_hook::iterator::Signals;
+use smearor_commons_i18n::LanguageIdentifier;
 use std::net::SocketAddr;
 use std::rc::Rc;
 use tangible_objects_model::DisplayRotation;
 use tracing::warn;
 use tracing_subscriber::EnvFilter;
-use unic_langid::LanguageIdentifier;
 
 /// Command-line options.
-#[derive(Debug, clap::Parser)]
+#[derive(Debug, Parser)]
 #[command(name = "qdo36", about = "Quai des Orfèvres 36 - Scotland Yard for the smart desk")]
 struct Args {
     /// tangible-objects daemon GraphQL endpoint.
@@ -57,7 +61,7 @@ struct Args {
     heading_offset: Option<HeadingOffsetDeg>,
 }
 
-fn main() -> glib::ExitCode {
+fn main() -> ExitCode {
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
         .init();
@@ -73,10 +77,10 @@ fn main() -> glib::ExitCode {
         .locale
         .as_deref()
         .and_then(|code| code.parse::<LanguageIdentifier>().ok())
-        .map_or_else(L10n::system, L10n::for_locale);
+        .map_or_else(l10n::system, l10n::for_locale);
     let l10n = Rc::new(l10n);
 
-    let application = adw::Application::builder().application_id("io.github.smearor.qdo36").build();
+    let application = Application::builder().application_id("io.github.smearor.qdo36").build();
 
     // Bundled OFL fonts must be registered before the first text layout,
     // so they land here instead of inside `connect_activate`.
@@ -93,7 +97,7 @@ fn main() -> glib::ExitCode {
         if let Err(err) = Qdo36Icons::install() {
             warn!("icon set install failed: {err}");
         }
-        if let Some(display) = gdk4::Display::default()
+        if let Some(display) = Display::default()
             && let Err(err) = Qdo36Icons::install_icon_theme(&display)
         {
             warn!("icon theme registration failed: {err}");
@@ -119,7 +123,7 @@ fn main() -> glib::ExitCode {
 /// Quits the app on SIGINT/SIGTERM so Ctrl+C on the desk exits
 /// cleanly. Daemon registration cleanup (`unregister_owner`) hooks in
 /// here once the controller exists (P2).
-fn install_shutdown_handlers(app: &adw::Application) {
+fn install_shutdown_handlers(app: &Application) {
     let (tx, rx) = async_channel::unbounded::<()>();
     std::thread::spawn(move || {
         let mut signals = match Signals::new([signal_hook::consts::SIGINT, signal_hook::consts::SIGTERM]) {
@@ -146,9 +150,9 @@ fn install_shutdown_handlers(app: &adw::Application) {
 
 /// Registers the application stylesheet.
 fn install_css() {
-    let provider = gtk4::CssProvider::new();
+    let provider = CssProvider::new();
     provider.load_from_string(include_str!("../resources/style.css"));
-    if let Some(display) = gdk4::Display::default() {
-        gtk4::style_context_add_provider_for_display(&display, &provider, gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION);
+    if let Some(display) = Display::default() {
+        style_context_add_provider_for_display(&display, &provider, STYLE_PROVIDER_PRIORITY_APPLICATION);
     }
 }
