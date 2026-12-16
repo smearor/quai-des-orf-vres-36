@@ -20,16 +20,28 @@ pub(crate) fn style_list() -> gtk4::Widget {
         .build();
     let styles = [("Comic", MapStyle::Comic), ("Belle Époque", MapStyle::BelleEpoque), ("Neon", MapStyle::Neon)];
     let current = mcp_bridge::current_style().unwrap_or_default();
+    // Exclusive pick via a linked toggle group - GTK clears the
+    // previous style's pressed state itself (a plain Button's
+    // "checked" class would stay painted on the old pick).
+    list.add_css_class("linked");
+    let mut group: Option<gtk4::ToggleButton> = None;
     for (label, style) in styles {
         let row = gtk4::Box::builder().orientation(Orientation::Vertical).spacing(4).build();
         row.append(&style_preview(style));
         row.append(&gtk4::Label::new(Some(label)));
-        let button = gtk4::Button::builder().child(&row).build();
-        if style == current {
-            button.add_css_class("checked");
+        let toggle = gtk4::ToggleButton::builder().child(&row).build();
+        toggle.set_active(style == current);
+        if let Some(first) = &group {
+            toggle.set_group(Some(first));
+        } else {
+            group = Some(toggle.clone());
         }
-        button.connect_clicked(move |_| mcp_bridge::set_map_style(style));
-        list.append(&button);
+        toggle.connect_toggled(move |toggle| {
+            if toggle.is_active() {
+                mcp_bridge::set_map_style(style);
+            }
+        });
+        list.append(&toggle);
     }
     list.upcast()
 }

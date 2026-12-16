@@ -3,7 +3,7 @@
 use crate::l10n::L10n;
 
 use gtk4::prelude::*;
-use gtk4::{Align, Button, Label, ToggleButton, Widget};
+use gtk4::{Align, Button, Image, Label, Orientation, ToggleButton, Widget};
 use smearor_commons_i18n::HasL10nKey;
 use smearor_commons_i18n::L10nLoader;
 use smearor_commons_i18n::WidgetI18nExt;
@@ -91,8 +91,10 @@ pub(super) fn mode_radios<T: Copy + PartialEq + HasL10nKey + 'static>(list: &gtk
     }
 }
 
-/// A text row button inside an overlay popover menu.
-pub(super) fn action_row(l10n: impl L10nLoader, text: impl HasL10nKey) -> Button {
-    let label = Label::builder().label(fl!(&l10n, text)).halign(Align::Start).build();
-    Button::builder().child(&label).has_frame(false).build()
+/// An icon+text row button inside an overlay popover menu.
+pub(super) fn action_row(l10n: impl L10nLoader, icon: &str, text: impl HasL10nKey) -> Button {
+    let row = gtk4::Box::builder().orientation(Orientation::Horizontal).spacing(6).build();
+    row.append(&Image::from_icon_name(icon));
+    row.append(&Label::builder().label(fl!(&l10n, text)).halign(Align::Start).build());
+    Button::builder().child(&row).has_frame(false).build()
 }
