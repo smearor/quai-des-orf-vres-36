@@ -63,11 +63,7 @@ impl AppSettings {
 
     /// Loads settings; falls back to defaults on any error.
     pub fn load() -> Self {
-        let path = Self::path();
-        let Ok(text) = std::fs::read_to_string(&path) else {
-            return Self::default();
-        };
-        toml::from_str(&text).unwrap_or_default()
+        smearor_commons_xdg::load_toml(&Self::path())
     }
 
     /// Applies the CLI overrides (sticky: they are saved afterwards
@@ -92,13 +88,7 @@ impl AppSettings {
 
     /// Persists settings, creating the directory when needed.
     pub fn save(&self) {
-        let path = Self::path();
-        if let Some(parent) = path.parent() {
-            let _ = std::fs::create_dir_all(parent);
-        }
-        if let Ok(text) = toml::to_string_pretty(self) {
-            let _ = std::fs::write(path, text);
-        }
+        smearor_commons_xdg::save_toml(&Self::path(), self);
     }
 }
 
