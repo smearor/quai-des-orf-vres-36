@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["StylePalette"]};
+window.SIDEBAR_ITEMS = {"macro":[["style_palette",1]],"struct":["StylePalette"]};

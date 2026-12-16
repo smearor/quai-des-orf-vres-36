@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["RenderStage"]};
+window.SIDEBAR_ITEMS = {"constant":["MAX_RASTER_PX_PER_MM"],"struct":["RenderStage","TextureStage"]};

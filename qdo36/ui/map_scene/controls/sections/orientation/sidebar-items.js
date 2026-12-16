@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["house_options","orientation_list"],"type":["OrientationGroup"]};
+window.SIDEBAR_ITEMS = {"fn":["orientation_list"],"type":["OrientationGroup"]};

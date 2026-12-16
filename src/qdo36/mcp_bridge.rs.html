@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates/app/src/mcp_bridge.rs`."><title>mcp_bridge.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="qdo36" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">qdo36/</div>mcp_bridge.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! MCP bridge: publishes the app state snapshot the `qdo36-mcp`
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates/app/src/mcp_bridge.rs`."><title>mcp_bridge.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="qdo36" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.1 (20ddd0171 2026-11-25)" data-channel="1.100.1" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../../static.files/src-script-813739b1.js"></script><script defer src="../../src-files.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">qdo36/</div>mcp_bridge.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! MCP bridge: publishes the app state snapshot the `qdo36-mcp`
 <a href=#2 id=2 data-nosnippet>2</a>//! endpoint serves, and drains the command channel into the
 <a href=#3 id=3 data-nosnippet>3</a>//! app-owned [`GameHost`].
 <a href=#4 id=4 data-nosnippet>4</a>//!
@@ -44,19 +44,19 @@
 <a href=#44 id=44 data-nosnippet>44</a><span class="kw">use </span>qdo36_tangibles::MapScale;
 <a href=#45 id=45 data-nosnippet>45</a><span class="kw">use </span>qdo36_tangibles::ScaleFactor;
 <a href=#46 id=46 data-nosnippet>46</a><span class="kw">use </span>qdo36_tangibles::SurfaceMm;
-<a href=#47 id=47 data-nosnippet>47</a><span class="kw">use </span>rand::SeedableRng;
-<a href=#48 id=48 data-nosnippet>48</a><span class="kw">use </span>rand::rngs::StdRng;
-<a href=#49 id=49 data-nosnippet>49</a><span class="kw">use </span>smearor_commons_geometry::Millimeters;
-<a href=#50 id=50 data-nosnippet>50</a><span class="kw">use </span>smearor_commons_geometry::Pixels;
-<a href=#51 id=51 data-nosnippet>51</a><span class="kw">use </span>smearor_commons_geometry::RotationRad;
-<a href=#52 id=52 data-nosnippet>52</a><span class="kw">use </span>smearor_commons_geometry::Vec2;
-<a href=#53 id=53 data-nosnippet>53</a><span class="kw">use </span>std::cell::Cell;
-<a href=#54 id=54 data-nosnippet>54</a><span class="kw">use </span>std::cell::RefCell;
-<a href=#55 id=55 data-nosnippet>55</a><span class="kw">use </span>std::net::SocketAddr;
-<a href=#56 id=56 data-nosnippet>56</a><span class="kw">use </span>std::path::PathBuf;
-<a href=#57 id=57 data-nosnippet>57</a><span class="kw">use </span>std::rc::Rc;
-<a href=#58 id=58 data-nosnippet>58</a><span class="kw">use </span>std::sync::Arc;
-<a href=#59 id=59 data-nosnippet>59</a><span class="kw">use </span>tangible_objects_model::DisplayRotation;
+<a href=#47 id=47 data-nosnippet>47</a><span class="kw">use </span>smearor_commons_geometry::Millimeters;
+<a href=#48 id=48 data-nosnippet>48</a><span class="kw">use </span>smearor_commons_geometry::Pixels;
+<a href=#49 id=49 data-nosnippet>49</a><span class="kw">use </span>smearor_commons_geometry::RotationRad;
+<a href=#50 id=50 data-nosnippet>50</a><span class="kw">use </span>smearor_commons_geometry::Vec2;
+<a href=#51 id=51 data-nosnippet>51</a><span class="kw">use </span>smearor_commons_noise::Splitmix64;
+<a href=#52 id=52 data-nosnippet>52</a><span class="kw">use </span>std::cell::Cell;
+<a href=#53 id=53 data-nosnippet>53</a><span class="kw">use </span>std::cell::RefCell;
+<a href=#54 id=54 data-nosnippet>54</a><span class="kw">use </span>std::net::SocketAddr;
+<a href=#55 id=55 data-nosnippet>55</a><span class="kw">use </span>std::path::PathBuf;
+<a href=#56 id=56 data-nosnippet>56</a><span class="kw">use </span>std::rc::Rc;
+<a href=#57 id=57 data-nosnippet>57</a><span class="kw">use </span>std::sync::Arc;
+<a href=#58 id=58 data-nosnippet>58</a><span class="kw">use </span>tangible_objects_model::DisplayRotation;
+<a href=#59 id=59 data-nosnippet>59</a><span class="kw">use </span>tangible_objects_model::Region;
 <a href=#60 id=60 data-nosnippet>60</a><span class="kw">use </span>tokio::sync::watch::Sender;
 <a href=#61 id=61 data-nosnippet>61</a><span class="kw">use </span>tokio::sync::watch::channel;
 <a href=#62 id=62 data-nosnippet>62</a><span class="kw">use </span>tracing::info;
@@ -175,7 +175,7 @@
 <a href=#175 id=175 data-nosnippet>175</a>    <span class="kw">let </span>(watch_tx, watch_rx) = channel(StateSnapshot::default());
 <a href=#176 id=176 data-nosnippet>176</a>    <span class="kw">let </span>(command_tx, command_rx) = unbounded::&lt;GameRequest&gt;();
 <a href=#177 id=177 data-nosnippet>177</a>    MCP_STATE_WATCH.with(|slot| <span class="kw-2">*</span>slot.borrow_mut() = <span class="prelude-val">Some</span>(watch_tx));
-<a href=#178 id=178 data-nosnippet>178</a>    GAME_HOST.with(|slot| <span class="kw-2">*</span>slot.borrow_mut() = <span class="prelude-val">Some</span>(GameHost::with_rng(StdRng::from_rng(<span class="kw-2">&amp;mut </span>rand::rng()))));
+<a href=#178 id=178 data-nosnippet>178</a>    GAME_HOST.with(|slot| <span class="kw-2">*</span>slot.borrow_mut() = <span class="prelude-val">Some</span>(GameHost::with_rng(Splitmix64::random())));
 <a href=#179 id=179 data-nosnippet>179</a>    spawn_http(command_tx, watch_rx, addr);
 <a href=#180 id=180 data-nosnippet>180</a>    <span class="macro">info!</span>(%addr, <span class="string">"MCP endpoint attached"</span>);
 <a href=#181 id=181 data-nosnippet>181</a>    MainContext::default().spawn_local(<span class="kw">async move </span>{
@@ -523,219 +523,280 @@
 <a href=#523 id=523 data-nosnippet>523</a>/// of the window's smaller side; one station keeps the zoom unless
 <a href=#524 id=524 data-nosnippet>524</a>/// `zoom` overrides.
 <a href=#525 id=525 data-nosnippet>525</a></span><span class="kw">fn </span>goto(stations: <span class="kw-2">&amp;</span>[StationId], zoom: <span class="prelude-ty">Option</span>&lt;MapScale&gt;) -&gt; CommandReply {
-<a href=#526 id=526 data-nosnippet>526</a>    <span class="kw">use </span>gtk4::prelude::WidgetExt;
-<a href=#527 id=527 data-nosnippet>527</a>
-<a href=#528 id=528 data-nosnippet>528</a>    with_scene(|state, scene| {
-<a href=#529 id=529 data-nosnippet>529</a>        {
-<a href=#530 id=530 data-nosnippet>530</a>            <span class="kw">let </span><span class="kw-2">mut </span>state = state.borrow_mut();
-<a href=#531 id=531 data-nosnippet>531</a>            <span class="kw">let </span>positions: Vec&lt;Vec2&lt;Millimeters&gt;&gt; = stations.iter().filter_map(|id| state.map.station(<span class="kw-2">*</span>id)).map(|s| s.pos).collect();
-<a href=#532 id=532 data-nosnippet>532</a>            <span class="kw">if </span>positions.is_empty() {
-<a href=#533 id=533 data-nosnippet>533</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(McpError::InvalidParams(<span class="macro">format!</span>(<span class="string">"unknown station(s) {stations:?}"</span>)));
-<a href=#534 id=534 data-nosnippet>534</a>            }
-<a href=#535 id=535 data-nosnippet>535</a>            <span class="kw">let </span>(width, height) = <span class="kw">match </span>(scene.width(), scene.height()) {
-<a href=#536 id=536 data-nosnippet>536</a>                (w, h) <span class="kw">if </span>w &gt; <span class="number">0 </span>&amp;&amp; h &gt; <span class="number">0 </span>=&gt; (w, h),
-<a href=#537 id=537 data-nosnippet>537</a>                <span class="kw">_ </span>=&gt; APP_WINDOW
-<a href=#538 id=538 data-nosnippet>538</a>                    .with(|slot| slot.borrow().as_ref().map(|w| (w.width(), w.height())))
-<a href=#539 id=539 data-nosnippet>539</a>                    .unwrap_or((<span class="number">0</span>, <span class="number">0</span>)),
-<a href=#540 id=540 data-nosnippet>540</a>            };
-<a href=#541 id=541 data-nosnippet>541</a>            <span class="kw">let </span>stage = RenderStage::new(<span class="kw-2">&amp;</span>state, state.anchor.pose(), Pixels::new(width <span class="kw">as </span>f64), Pixels::new(height <span class="kw">as </span>f64));
-<a href=#542 id=542 data-nosnippet>542</a>            <span class="kw">let </span>center = Vec2::new(
-<a href=#543 id=543 data-nosnippet>543</a>                positions.iter().map(|pos| pos.x).sum::&lt;f64&gt;() / positions.len() <span class="kw">as </span>f64,
-<a href=#544 id=544 data-nosnippet>544</a>                positions.iter().map(|pos| pos.y).sum::&lt;f64&gt;() / positions.len() <span class="kw">as </span>f64,
-<a href=#545 id=545 data-nosnippet>545</a>            );
-<a href=#546 id=546 data-nosnippet>546</a>            state.pan = stage.pan_for(center, PxPos::new(width <span class="kw">as </span>f64 / <span class="number">2.0</span>, height <span class="kw">as </span>f64 / <span class="number">2.0</span>));
-<a href=#547 id=547 data-nosnippet>547</a>            <span class="comment">// Auto-fit: widget px per map-mm is zoom * fit.scale, so
-<a href=#548 id=548 data-nosnippet>548</a>            // the zoom landing the station distance on 55% of the
-<a href=#549 id=549 data-nosnippet>549</a>            // smaller side is target_px / (distance * fit.scale).
-<a href=#550 id=550 data-nosnippet>550</a>            </span><span class="kw">let </span>scale = zoom.or_else(|| {
-<a href=#551 id=551 data-nosnippet>551</a>                <span class="kw">let </span>[a, b] = positions.as_slice() <span class="kw">else </span>{ <span class="kw">return </span><span class="prelude-val">None </span>};
-<a href=#552 id=552 data-nosnippet>552</a>                <span class="kw">let </span>distance = (b.x - a.x).hypot(b.y - a.y);
-<a href=#553 id=553 data-nosnippet>553</a>                <span class="kw">let </span>fit = <span class="number">0.55 </span>* (width.min(height) <span class="kw">as </span>f64) / (distance * stage.fit.scale.as_f64());
-<a href=#554 id=554 data-nosnippet>554</a>                MapScale::try_new(fit.clamp(MapScale::MIN.factor(), MapScale::MAX.factor())).ok()
-<a href=#555 id=555 data-nosnippet>555</a>            });
-<a href=#556 id=556 data-nosnippet>556</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(scale) = scale {
-<a href=#557 id=557 data-nosnippet>557</a>                state.scale = scale;
-<a href=#558 id=558 data-nosnippet>558</a>            }
-<a href=#559 id=559 data-nosnippet>559</a>        }
-<a href=#560 id=560 data-nosnippet>560</a>        scene.update(Rc::new(state.borrow().clone()));
-<a href=#561 id=561 data-nosnippet>561</a>        <span class="prelude-val">Ok</span>(CommandResult::ViewApplied)
-<a href=#562 id=562 data-nosnippet>562</a>    })
-<a href=#563 id=563 data-nosnippet>563</a>    .unwrap_or(<span class="prelude-val">Err</span>(McpError::StateUnavailable))
-<a href=#564 id=564 data-nosnippet>564</a>}
-<a href=#565 id=565 data-nosnippet>565</a>
-<a href=#566 id=566 data-nosnippet>566</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>reset_view() {
-<a href=#567 id=567 data-nosnippet>567</a>    with_scene(|state, scene| {
-<a href=#568 id=568 data-nosnippet>568</a>        {
-<a href=#569 id=569 data-nosnippet>569</a>            <span class="kw">let </span><span class="kw-2">mut </span>state = state.borrow_mut();
-<a href=#570 id=570 data-nosnippet>570</a>            state.scale = MapScale::ONE;
-<a href=#571 id=571 data-nosnippet>571</a>            state.pan = Vec2::ZERO;
-<a href=#572 id=572 data-nosnippet>572</a>        }
-<a href=#573 id=573 data-nosnippet>573</a>        scene.update(Rc::new(state.borrow().clone()));
-<a href=#574 id=574 data-nosnippet>574</a>    });
-<a href=#575 id=575 data-nosnippet>575</a>}
-<a href=#576 id=576 data-nosnippet>576</a>
-<a href=#577 id=577 data-nosnippet>577</a><span class="doccomment">/// Mutates the layer set (overlay menu checkboxes).
-<a href=#578 id=578 data-nosnippet>578</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>mutate_layers(f: <span class="kw">impl </span>FnOnce(<span class="kw-2">&amp;mut </span>SceneLayers) + <span class="lifetime">'static</span>) {
-<a href=#579 id=579 data-nosnippet>579</a>    with_scene(|state, scene| {
-<a href=#580 id=580 data-nosnippet>580</a>        {
-<a href=#581 id=581 data-nosnippet>581</a>            <span class="kw">let </span><span class="kw-2">mut </span>state = state.borrow_mut();
-<a href=#582 id=582 data-nosnippet>582</a>            f(<span class="kw-2">&amp;mut </span>state.layers);
-<a href=#583 id=583 data-nosnippet>583</a>        }
-<a href=#584 id=584 data-nosnippet>584</a>        scene.update(Rc::new(state.borrow().clone()));
-<a href=#585 id=585 data-nosnippet>585</a>    });
-<a href=#586 id=586 data-nosnippet>586</a>    persist_view();
-<a href=#587 id=587 data-nosnippet>587</a>}
-<a href=#588 id=588 data-nosnippet>588</a>
-<a href=#589 id=589 data-nosnippet>589</a><span class="doccomment">/// The current layer set (checkbox initial states on the UI).
-<a href=#590 id=590 data-nosnippet>590</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>current_layers() -&gt; <span class="prelude-ty">Option</span>&lt;SceneLayers&gt; {
-<a href=#591 id=591 data-nosnippet>591</a>    with_scene(|state, <span class="kw">_</span>| state.borrow().layers.clone())
-<a href=#592 id=592 data-nosnippet>592</a>}
-<a href=#593 id=593 data-nosnippet>593</a>
-<a href=#594 id=594 data-nosnippet>594</a><span class="doccomment">/// Mutates the artwork style (style-menu buttons; also the
-<a href=#595 id=595 data-nosnippet>595</a>/// `set_style` MCP command).
-<a href=#596 id=596 data-nosnippet>596</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>set_map_style(style: MapStyle) {
-<a href=#597 id=597 data-nosnippet>597</a>    with_scene(|state, scene| {
-<a href=#598 id=598 data-nosnippet>598</a>        {
-<a href=#599 id=599 data-nosnippet>599</a>            <span class="kw">let </span><span class="kw-2">mut </span>state = state.borrow_mut();
-<a href=#600 id=600 data-nosnippet>600</a>            state.style = style;
-<a href=#601 id=601 data-nosnippet>601</a>        }
-<a href=#602 id=602 data-nosnippet>602</a>        scene.update(Rc::new(state.borrow().clone()));
-<a href=#603 id=603 data-nosnippet>603</a>    });
-<a href=#604 id=604 data-nosnippet>604</a>    menu_apply_style(style);
-<a href=#605 id=605 data-nosnippet>605</a>    persist_view();
-<a href=#606 id=606 data-nosnippet>606</a>}
-<a href=#607 id=607 data-nosnippet>607</a>
-<a href=#608 id=608 data-nosnippet>608</a><span class="doccomment">/// The current artwork style (style-menu initial state on the UI).
-<a href=#609 id=609 data-nosnippet>609</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>current_style() -&gt; <span class="prelude-ty">Option</span>&lt;MapStyle&gt; {
-<a href=#610 id=610 data-nosnippet>610</a>    with_scene(|state, <span class="kw">_</span>| state.borrow().style)
-<a href=#611 id=611 data-nosnippet>611</a>}
-<a href=#612 id=612 data-nosnippet>612</a>
-<a href=#613 id=613 data-nosnippet>613</a><span class="doccomment">/// The `set_style` command: switch the map artwork at runtime.
-<a href=#614 id=614 data-nosnippet>614</a></span><span class="kw">fn </span>set_style(style: StyleName) -&gt; CommandReply {
-<a href=#615 id=615 data-nosnippet>615</a>    with_scene(|<span class="kw">_</span>, <span class="kw">_</span>| set_map_style(style.into()))
-<a href=#616 id=616 data-nosnippet>616</a>        .map(|<span class="kw">_</span>| CommandResult::StyleApplied)
-<a href=#617 id=617 data-nosnippet>617</a>        .ok_or(McpError::StateUnavailable)
-<a href=#618 id=618 data-nosnippet>618</a>}
-<a href=#619 id=619 data-nosnippet>619</a>
-<a href=#620 id=620 data-nosnippet>620</a><span class="doccomment">/// The `set_layers` command: layer-visibility toggles.
-<a href=#621 id=621 data-nosnippet>621</a></span><span class="kw">fn </span>set_layers(mask: <span class="kw-2">&amp;</span>LayerMask) -&gt; CommandReply {
-<a href=#622 id=622 data-nosnippet>622</a>    with_scene(|state, scene| {
-<a href=#623 id=623 data-nosnippet>623</a>        {
-<a href=#624 id=624 data-nosnippet>624</a>            <span class="kw">let </span><span class="kw-2">mut </span>state = state.borrow_mut();
-<a href=#625 id=625 data-nosnippet>625</a>            <span class="kw">let </span>l = <span class="kw-2">&amp;mut </span>state.layers;
-<a href=#626 id=626 data-nosnippet>626</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.water {
-<a href=#627 id=627 data-nosnippet>627</a>                l.water = v;
-<a href=#628 id=628 data-nosnippet>628</a>            }
-<a href=#629 id=629 data-nosnippet>629</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.blocks {
-<a href=#630 id=630 data-nosnippet>630</a>                l.blocks = v;
-<a href=#631 id=631 data-nosnippet>631</a>            }
-<a href=#632 id=632 data-nosnippet>632</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.landmarks {
-<a href=#633 id=633 data-nosnippet>633</a>                l.landmarks = v;
-<a href=#634 id=634 data-nosnippet>634</a>            }
-<a href=#635 id=635 data-nosnippet>635</a>            <span class="kw">let </span>t = <span class="kw-2">&amp;mut </span>l.transports;
-<a href=#636 id=636 data-nosnippet>636</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.taxi {
-<a href=#637 id=637 data-nosnippet>637</a>                t.taxi = v;
-<a href=#638 id=638 data-nosnippet>638</a>            }
-<a href=#639 id=639 data-nosnippet>639</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.bus {
-<a href=#640 id=640 data-nosnippet>640</a>                t.bus = v;
-<a href=#641 id=641 data-nosnippet>641</a>            }
-<a href=#642 id=642 data-nosnippet>642</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.metro {
-<a href=#643 id=643 data-nosnippet>643</a>                t.metro = v;
-<a href=#644 id=644 data-nosnippet>644</a>            }
-<a href=#645 id=645 data-nosnippet>645</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.batobus {
-<a href=#646 id=646 data-nosnippet>646</a>                t.batobus = v;
-<a href=#647 id=647 data-nosnippet>647</a>            }
-<a href=#648 id=648 data-nosnippet>648</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.underground {
-<a href=#649 id=649 data-nosnippet>649</a>                t.underground = v;
-<a href=#650 id=650 data-nosnippet>650</a>            }
-<a href=#651 id=651 data-nosnippet>651</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.parallel_transports {
-<a href=#652 id=652 data-nosnippet>652</a>                l.parallel_transports = v;
-<a href=#653 id=653 data-nosnippet>653</a>            }
-<a href=#654 id=654 data-nosnippet>654</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(lines) = <span class="kw-2">&amp;</span>mask.hide_lines {
-<a href=#655 id=655 data-nosnippet>655</a>                l.hidden_lines = lines.iter().map(|name| LineName::from(name.as_str())).collect();
-<a href=#656 id=656 data-nosnippet>656</a>            }
-<a href=#657 id=657 data-nosnippet>657</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(transports) = <span class="kw-2">&amp;</span>mask.highlight {
-<a href=#658 id=658 data-nosnippet>658</a>                l.highlight = transports
-<a href=#659 id=659 data-nosnippet>659</a>                    .iter()
-<a href=#660 id=660 data-nosnippet>660</a>                    .map(|name| {
-<a href=#661 id=661 data-nosnippet>661</a>                        name.parse::&lt;Transport&gt;()
-<a href=#662 id=662 data-nosnippet>662</a>                            .map_err(|<span class="kw">_</span>| McpError::InvalidParams(<span class="macro">format!</span>(<span class="string">"unknown transport {name}"</span>)))
-<a href=#663 id=663 data-nosnippet>663</a>                    })
-<a href=#664 id=664 data-nosnippet>664</a>                    .collect::&lt;<span class="prelude-ty">Result</span>&lt;<span class="kw">_</span>, <span class="kw">_</span>&gt;&gt;()<span class="question-mark">?</span>;
-<a href=#665 id=665 data-nosnippet>665</a>            }
-<a href=#666 id=666 data-nosnippet>666</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.stations {
-<a href=#667 id=667 data-nosnippet>667</a>                l.stations = v;
-<a href=#668 id=668 data-nosnippet>668</a>            }
-<a href=#669 id=669 data-nosnippet>669</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.labels {
-<a href=#670 id=670 data-nosnippet>670</a>                l.labels = v;
-<a href=#671 id=671 data-nosnippet>671</a>            }
-<a href=#672 id=672 data-nosnippet>672</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.numbers {
-<a href=#673 id=673 data-nosnippet>673</a>                l.numbers = v;
-<a href=#674 id=674 data-nosnippet>674</a>            }
-<a href=#675 id=675 data-nosnippet>675</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.scores {
-<a href=#676 id=676 data-nosnippet>676</a>                l.scores = v;
-<a href=#677 id=677 data-nosnippet>677</a>            }
-<a href=#678 id=678 data-nosnippet>678</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(mode) = <span class="kw-2">&amp;</span>mask.label_mode {
-<a href=#679 id=679 data-nosnippet>679</a>                l.label_mode = mode.parse().map_err(|<span class="kw">_</span>| McpError::InvalidParams(<span class="macro">format!</span>(<span class="string">"unknown label_mode {mode}"</span>)))<span class="question-mark">?</span>;
-<a href=#680 id=680 data-nosnippet>680</a>            }
-<a href=#681 id=681 data-nosnippet>681</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(mode) = <span class="kw-2">&amp;</span>mask.landmark_mode {
-<a href=#682 id=682 data-nosnippet>682</a>                l.landmark_mode = mode.parse().map_err(|<span class="kw">_</span>| McpError::InvalidParams(<span class="macro">format!</span>(<span class="string">"unknown landmark_mode {mode}"</span>)))<span class="question-mark">?</span>;
-<a href=#683 id=683 data-nosnippet>683</a>            }
-<a href=#684 id=684 data-nosnippet>684</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(mode) = <span class="kw-2">&amp;</span>mask.district_mode {
-<a href=#685 id=685 data-nosnippet>685</a>                l.district_mode = mode.parse().map_err(|<span class="kw">_</span>| McpError::InvalidParams(<span class="macro">format!</span>(<span class="string">"unknown district_mode {mode}"</span>)))<span class="question-mark">?</span>;
-<a href=#686 id=686 data-nosnippet>686</a>            }
-<a href=#687 id=687 data-nosnippet>687</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(mode) = <span class="kw-2">&amp;</span>mask.park_mode {
-<a href=#688 id=688 data-nosnippet>688</a>                l.park_mode = mode.parse().map_err(|<span class="kw">_</span>| McpError::InvalidParams(<span class="macro">format!</span>(<span class="string">"unknown park_mode {mode}"</span>)))<span class="question-mark">?</span>;
+<a href=#526 id=526 data-nosnippet>526</a>    with_scene(|state, scene| {
+<a href=#527 id=527 data-nosnippet>527</a>        {
+<a href=#528 id=528 data-nosnippet>528</a>            <span class="kw">let </span><span class="kw-2">mut </span>state = state.borrow_mut();
+<a href=#529 id=529 data-nosnippet>529</a>            <span class="kw">let </span>positions: Vec&lt;Vec2&lt;Millimeters&gt;&gt; = stations.iter().filter_map(|id| state.map.station(<span class="kw-2">*</span>id)).map(|s| s.pos).collect();
+<a href=#530 id=530 data-nosnippet>530</a>            <span class="kw">if </span>positions.is_empty() {
+<a href=#531 id=531 data-nosnippet>531</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(McpError::InvalidParams(<span class="macro">format!</span>(<span class="string">"unknown station(s) {stations:?}"</span>)));
+<a href=#532 id=532 data-nosnippet>532</a>            }
+<a href=#533 id=533 data-nosnippet>533</a>            <span class="kw">let </span>(width, height) = view_size_px(scene);
+<a href=#534 id=534 data-nosnippet>534</a>            <span class="kw">let </span>stage = RenderStage::new(<span class="kw-2">&amp;</span>state, state.anchor.pose(), Pixels::new(width <span class="kw">as </span>f64), Pixels::new(height <span class="kw">as </span>f64));
+<a href=#535 id=535 data-nosnippet>535</a>            <span class="kw">let </span>center = Vec2::new(
+<a href=#536 id=536 data-nosnippet>536</a>                positions.iter().map(|pos| pos.x).sum::&lt;f64&gt;() / positions.len() <span class="kw">as </span>f64,
+<a href=#537 id=537 data-nosnippet>537</a>                positions.iter().map(|pos| pos.y).sum::&lt;f64&gt;() / positions.len() <span class="kw">as </span>f64,
+<a href=#538 id=538 data-nosnippet>538</a>            );
+<a href=#539 id=539 data-nosnippet>539</a>            state.pan = stage.pan_for(center, PxPos::new(width <span class="kw">as </span>f64 / <span class="number">2.0</span>, height <span class="kw">as </span>f64 / <span class="number">2.0</span>));
+<a href=#540 id=540 data-nosnippet>540</a>            <span class="comment">// Auto-fit: widget px per map-mm is zoom * fit.scale, so
+<a href=#541 id=541 data-nosnippet>541</a>            // the zoom landing the station distance on 55% of the
+<a href=#542 id=542 data-nosnippet>542</a>            // smaller side is target_px / (distance * fit.scale).
+<a href=#543 id=543 data-nosnippet>543</a>            </span><span class="kw">let </span>scale = zoom.or_else(|| {
+<a href=#544 id=544 data-nosnippet>544</a>                <span class="kw">let </span>[a, b] = positions.as_slice() <span class="kw">else </span>{ <span class="kw">return </span><span class="prelude-val">None </span>};
+<a href=#545 id=545 data-nosnippet>545</a>                <span class="kw">let </span>distance = (b.x - a.x).hypot(b.y - a.y);
+<a href=#546 id=546 data-nosnippet>546</a>                <span class="kw">let </span>fit = <span class="number">0.55 </span>* (width.min(height) <span class="kw">as </span>f64) / (distance * stage.fit.scale.as_f64());
+<a href=#547 id=547 data-nosnippet>547</a>                MapScale::try_new(fit.clamp(MapScale::MIN.factor(), MapScale::MAX.factor())).ok()
+<a href=#548 id=548 data-nosnippet>548</a>            });
+<a href=#549 id=549 data-nosnippet>549</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(scale) = scale {
+<a href=#550 id=550 data-nosnippet>550</a>                state.scale = scale;
+<a href=#551 id=551 data-nosnippet>551</a>            }
+<a href=#552 id=552 data-nosnippet>552</a>        }
+<a href=#553 id=553 data-nosnippet>553</a>        scene.update(Rc::new(state.borrow().clone()));
+<a href=#554 id=554 data-nosnippet>554</a>        <span class="prelude-val">Ok</span>(CommandResult::ViewApplied)
+<a href=#555 id=555 data-nosnippet>555</a>    })
+<a href=#556 id=556 data-nosnippet>556</a>    .unwrap_or(<span class="prelude-val">Err</span>(McpError::StateUnavailable))
+<a href=#557 id=557 data-nosnippet>557</a>}
+<a href=#558 id=558 data-nosnippet>558</a>
+<a href=#559 id=559 data-nosnippet>559</a><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>reset_view() {
+<a href=#560 id=560 data-nosnippet>560</a>    with_scene(|state, scene| {
+<a href=#561 id=561 data-nosnippet>561</a>        {
+<a href=#562 id=562 data-nosnippet>562</a>            <span class="kw">let </span><span class="kw-2">mut </span>state = state.borrow_mut();
+<a href=#563 id=563 data-nosnippet>563</a>            state.scale = MapScale::ONE;
+<a href=#564 id=564 data-nosnippet>564</a>            state.pan = Vec2::ZERO;
+<a href=#565 id=565 data-nosnippet>565</a>        }
+<a href=#566 id=566 data-nosnippet>566</a>        scene.update(Rc::new(state.borrow().clone()));
+<a href=#567 id=567 data-nosnippet>567</a>    });
+<a href=#568 id=568 data-nosnippet>568</a>}
+<a href=#569 id=569 data-nosnippet>569</a>
+<a href=#570 id=570 data-nosnippet>570</a><span class="doccomment">/// Centers the playable area under the view's midpoint and picks
+<a href=#571 id=571 data-nosnippet>571</a>/// the zoom framing it - the "continue without tangible" entry
+<a href=#572 id=572 data-nosnippet>572</a>/// point lands on a framed map instead of the default pose's
+<a href=#573 id=573 data-nosnippet>573</a>/// corner at physical scale.
+<a href=#574 id=574 data-nosnippet>574</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>frame_map() {
+<a href=#575 id=575 data-nosnippet>575</a>    with_scene(|state, scene| {
+<a href=#576 id=576 data-nosnippet>576</a>        {
+<a href=#577 id=577 data-nosnippet>577</a>            <span class="kw">let </span>(width, height) = view_size_px(scene);
+<a href=#578 id=578 data-nosnippet>578</a>            <span class="kw">let </span><span class="kw-2">mut </span>state = state.borrow_mut();
+<a href=#579 id=579 data-nosnippet>579</a>            <span class="kw">let </span>frame = stations_region(<span class="kw-2">&amp;</span>state.map).unwrap_or_else(|| state.map.bounds());
+<a href=#580 id=580 data-nosnippet>580</a>            <span class="kw">let </span>stage = RenderStage::new(<span class="kw-2">&amp;</span>state, state.anchor.pose(), Pixels::new(width <span class="kw">as </span>f64), Pixels::new(height <span class="kw">as </span>f64));
+<a href=#581 id=581 data-nosnippet>581</a>            <span class="comment">// Screen px per map-mm is zoom * fit.scale - the zoom
+<a href=#582 id=582 data-nosnippet>582</a>            // fitting the play area on ~90 % of the view is
+<a href=#583 id=583 data-nosnippet>583</a>            // target_px / (map_mm * fit.scale).
+<a href=#584 id=584 data-nosnippet>584</a>            </span><span class="kw">let </span>zoom = <span class="number">0.9 </span>* (width <span class="kw">as </span>f64 / frame.width().as_f64()).min(height <span class="kw">as </span>f64 / frame.height().as_f64()) / stage.fit.scale.as_f64();
+<a href=#585 id=585 data-nosnippet>585</a>            <span class="kw">if let </span><span class="prelude-val">Ok</span>(scale) = MapScale::try_new(zoom.clamp(MapScale::MIN.factor(), MapScale::MAX.factor())) {
+<a href=#586 id=586 data-nosnippet>586</a>                state.scale = scale;
+<a href=#587 id=587 data-nosnippet>587</a>            }
+<a href=#588 id=588 data-nosnippet>588</a>            <span class="comment">// The pan belongs to the framed zoom - re-stage so the
+<a href=#589 id=589 data-nosnippet>589</a>            // center lands under the view's midpoint exactly.
+<a href=#590 id=590 data-nosnippet>590</a>            </span><span class="kw">let </span>stage = RenderStage::new(<span class="kw-2">&amp;</span>state, state.anchor.pose(), Pixels::new(width <span class="kw">as </span>f64), Pixels::new(height <span class="kw">as </span>f64));
+<a href=#591 id=591 data-nosnippet>591</a>            state.pan = stage.pan_for(frame.center(), PxPos::new(width <span class="kw">as </span>f64 / <span class="number">2.0</span>, height <span class="kw">as </span>f64 / <span class="number">2.0</span>));
+<a href=#592 id=592 data-nosnippet>592</a>        }
+<a href=#593 id=593 data-nosnippet>593</a>        scene.update(Rc::new(state.borrow().clone()));
+<a href=#594 id=594 data-nosnippet>594</a>    });
+<a href=#595 id=595 data-nosnippet>595</a>}
+<a href=#596 id=596 data-nosnippet>596</a>
+<a href=#597 id=597 data-nosnippet>597</a><span class="doccomment">/// The station positions' bounding box padded by a small margin -
+<a href=#598 id=598 data-nosnippet>598</a>/// the playable area `frame_map` targets (the dataset bounds
+<a href=#599 id=599 data-nosnippet>599</a>/// carry a wide drawable margin around it).
+<a href=#600 id=600 data-nosnippet>600</a></span><span class="kw">fn </span>stations_region(map: <span class="kw-2">&amp;</span>GameMap) -&gt; <span class="prelude-ty">Option</span>&lt;Region&gt; {
+<a href=#601 id=601 data-nosnippet>601</a>    <span class="kw">let </span><span class="kw-2">mut </span>x_min = f64::INFINITY;
+<a href=#602 id=602 data-nosnippet>602</a>    <span class="kw">let </span><span class="kw-2">mut </span>y_min = f64::INFINITY;
+<a href=#603 id=603 data-nosnippet>603</a>    <span class="kw">let </span><span class="kw-2">mut </span>x_max = f64::NEG_INFINITY;
+<a href=#604 id=604 data-nosnippet>604</a>    <span class="kw">let </span><span class="kw-2">mut </span>y_max = f64::NEG_INFINITY;
+<a href=#605 id=605 data-nosnippet>605</a>    <span class="kw">for </span>station <span class="kw">in </span>map.stations() {
+<a href=#606 id=606 data-nosnippet>606</a>        x_min = x_min.min(station.pos.x);
+<a href=#607 id=607 data-nosnippet>607</a>        y_min = y_min.min(station.pos.y);
+<a href=#608 id=608 data-nosnippet>608</a>        x_max = x_max.max(station.pos.x);
+<a href=#609 id=609 data-nosnippet>609</a>        y_max = y_max.max(station.pos.y);
+<a href=#610 id=610 data-nosnippet>610</a>    }
+<a href=#611 id=611 data-nosnippet>611</a>    <span class="kw">if </span>x_min &gt;= x_max || y_min &gt;= y_max {
+<a href=#612 id=612 data-nosnippet>612</a>        <span class="kw">return </span><span class="prelude-val">None</span>;
+<a href=#613 id=613 data-nosnippet>613</a>    }
+<a href=#614 id=614 data-nosnippet>614</a>    <span class="prelude-val">Some</span>(
+<a href=#615 id=615 data-nosnippet>615</a>        Region {
+<a href=#616 id=616 data-nosnippet>616</a>            x_min: Millimeters::new(x_min),
+<a href=#617 id=617 data-nosnippet>617</a>            y_min: Millimeters::new(y_min),
+<a href=#618 id=618 data-nosnippet>618</a>            x_max: Millimeters::new(x_max),
+<a href=#619 id=619 data-nosnippet>619</a>            y_max: Millimeters::new(y_max),
+<a href=#620 id=620 data-nosnippet>620</a>        }
+<a href=#621 id=621 data-nosnippet>621</a>        .inset(Millimeters::new(-<span class="number">10.0</span>)),
+<a href=#622 id=622 data-nosnippet>622</a>    )
+<a href=#623 id=623 data-nosnippet>623</a>}
+<a href=#624 id=624 data-nosnippet>624</a>
+<a href=#625 id=625 data-nosnippet>625</a><span class="doccomment">/// The current view size in px: the scene's allocation, falling
+<a href=#626 id=626 data-nosnippet>626</a>/// back to the window (a not-yet-shown scene has no allocation).
+<a href=#627 id=627 data-nosnippet>627</a></span><span class="kw">fn </span>view_size_px(scene: <span class="kw-2">&amp;</span>MapScene) -&gt; (i32, i32) {
+<a href=#628 id=628 data-nosnippet>628</a>    <span class="kw">use </span>gtk4::prelude::WidgetExt;
+<a href=#629 id=629 data-nosnippet>629</a>
+<a href=#630 id=630 data-nosnippet>630</a>    <span class="kw">match </span>(scene.width(), scene.height()) {
+<a href=#631 id=631 data-nosnippet>631</a>        (w, h) <span class="kw">if </span>w &gt; <span class="number">0 </span>&amp;&amp; h &gt; <span class="number">0 </span>=&gt; (w, h),
+<a href=#632 id=632 data-nosnippet>632</a>        <span class="kw">_ </span>=&gt; APP_WINDOW
+<a href=#633 id=633 data-nosnippet>633</a>            .with(|slot| slot.borrow().as_ref().map(|w| (w.width(), w.height())))
+<a href=#634 id=634 data-nosnippet>634</a>            .unwrap_or((<span class="number">0</span>, <span class="number">0</span>)),
+<a href=#635 id=635 data-nosnippet>635</a>    }
+<a href=#636 id=636 data-nosnippet>636</a>}
+<a href=#637 id=637 data-nosnippet>637</a>
+<a href=#638 id=638 data-nosnippet>638</a><span class="doccomment">/// Mutates the layer set (overlay menu checkboxes).
+<a href=#639 id=639 data-nosnippet>639</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>mutate_layers(f: <span class="kw">impl </span>FnOnce(<span class="kw-2">&amp;mut </span>SceneLayers) + <span class="lifetime">'static</span>) {
+<a href=#640 id=640 data-nosnippet>640</a>    with_scene(|state, scene| {
+<a href=#641 id=641 data-nosnippet>641</a>        {
+<a href=#642 id=642 data-nosnippet>642</a>            <span class="kw">let </span><span class="kw-2">mut </span>state = state.borrow_mut();
+<a href=#643 id=643 data-nosnippet>643</a>            f(<span class="kw-2">&amp;mut </span>state.layers);
+<a href=#644 id=644 data-nosnippet>644</a>        }
+<a href=#645 id=645 data-nosnippet>645</a>        scene.update(Rc::new(state.borrow().clone()));
+<a href=#646 id=646 data-nosnippet>646</a>    });
+<a href=#647 id=647 data-nosnippet>647</a>    persist_view();
+<a href=#648 id=648 data-nosnippet>648</a>}
+<a href=#649 id=649 data-nosnippet>649</a>
+<a href=#650 id=650 data-nosnippet>650</a><span class="doccomment">/// The current layer set (checkbox initial states on the UI).
+<a href=#651 id=651 data-nosnippet>651</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>current_layers() -&gt; <span class="prelude-ty">Option</span>&lt;SceneLayers&gt; {
+<a href=#652 id=652 data-nosnippet>652</a>    with_scene(|state, <span class="kw">_</span>| state.borrow().layers.clone())
+<a href=#653 id=653 data-nosnippet>653</a>}
+<a href=#654 id=654 data-nosnippet>654</a>
+<a href=#655 id=655 data-nosnippet>655</a><span class="doccomment">/// Mutates the artwork style (style-menu buttons; also the
+<a href=#656 id=656 data-nosnippet>656</a>/// `set_style` MCP command).
+<a href=#657 id=657 data-nosnippet>657</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>set_map_style(style: MapStyle) {
+<a href=#658 id=658 data-nosnippet>658</a>    with_scene(|state, scene| {
+<a href=#659 id=659 data-nosnippet>659</a>        {
+<a href=#660 id=660 data-nosnippet>660</a>            <span class="kw">let </span><span class="kw-2">mut </span>state = state.borrow_mut();
+<a href=#661 id=661 data-nosnippet>661</a>            state.style = style;
+<a href=#662 id=662 data-nosnippet>662</a>        }
+<a href=#663 id=663 data-nosnippet>663</a>        scene.update(Rc::new(state.borrow().clone()));
+<a href=#664 id=664 data-nosnippet>664</a>    });
+<a href=#665 id=665 data-nosnippet>665</a>    menu_apply_style(style);
+<a href=#666 id=666 data-nosnippet>666</a>    persist_view();
+<a href=#667 id=667 data-nosnippet>667</a>}
+<a href=#668 id=668 data-nosnippet>668</a>
+<a href=#669 id=669 data-nosnippet>669</a><span class="doccomment">/// The current artwork style (style-menu initial state on the UI).
+<a href=#670 id=670 data-nosnippet>670</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>current_style() -&gt; <span class="prelude-ty">Option</span>&lt;MapStyle&gt; {
+<a href=#671 id=671 data-nosnippet>671</a>    with_scene(|state, <span class="kw">_</span>| state.borrow().style)
+<a href=#672 id=672 data-nosnippet>672</a>}
+<a href=#673 id=673 data-nosnippet>673</a>
+<a href=#674 id=674 data-nosnippet>674</a><span class="doccomment">/// The `set_style` command: switch the map artwork at runtime.
+<a href=#675 id=675 data-nosnippet>675</a></span><span class="kw">fn </span>set_style(style: StyleName) -&gt; CommandReply {
+<a href=#676 id=676 data-nosnippet>676</a>    with_scene(|<span class="kw">_</span>, <span class="kw">_</span>| set_map_style(style.into()))
+<a href=#677 id=677 data-nosnippet>677</a>        .map(|<span class="kw">_</span>| CommandResult::StyleApplied)
+<a href=#678 id=678 data-nosnippet>678</a>        .ok_or(McpError::StateUnavailable)
+<a href=#679 id=679 data-nosnippet>679</a>}
+<a href=#680 id=680 data-nosnippet>680</a>
+<a href=#681 id=681 data-nosnippet>681</a><span class="doccomment">/// The `set_layers` command: layer-visibility toggles.
+<a href=#682 id=682 data-nosnippet>682</a></span><span class="kw">fn </span>set_layers(mask: <span class="kw-2">&amp;</span>LayerMask) -&gt; CommandReply {
+<a href=#683 id=683 data-nosnippet>683</a>    with_scene(|state, scene| {
+<a href=#684 id=684 data-nosnippet>684</a>        {
+<a href=#685 id=685 data-nosnippet>685</a>            <span class="kw">let </span><span class="kw-2">mut </span>state = state.borrow_mut();
+<a href=#686 id=686 data-nosnippet>686</a>            <span class="kw">let </span>l = <span class="kw-2">&amp;mut </span>state.layers;
+<a href=#687 id=687 data-nosnippet>687</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.water {
+<a href=#688 id=688 data-nosnippet>688</a>                l.water = v;
 <a href=#689 id=689 data-nosnippet>689</a>            }
-<a href=#690 id=690 data-nosnippet>690</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(mode) = <span class="kw-2">&amp;</span>mask.house_mode {
-<a href=#691 id=691 data-nosnippet>691</a>                l.house_mode = mode.parse().map_err(|<span class="kw">_</span>| McpError::InvalidParams(<span class="macro">format!</span>(<span class="string">"unknown house_mode {mode}"</span>)))<span class="question-mark">?</span>;
+<a href=#690 id=690 data-nosnippet>690</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.blocks {
+<a href=#691 id=691 data-nosnippet>691</a>                l.blocks = v;
 <a href=#692 id=692 data-nosnippet>692</a>            }
-<a href=#693 id=693 data-nosnippet>693</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.compass {
-<a href=#694 id=694 data-nosnippet>694</a>                l.compass = v;
+<a href=#693 id=693 data-nosnippet>693</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.landmarks {
+<a href=#694 id=694 data-nosnippet>694</a>                l.landmarks = v;
 <a href=#695 id=695 data-nosnippet>695</a>            }
-<a href=#696 id=696 data-nosnippet>696</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.bridges {
-<a href=#697 id=697 data-nosnippet>697</a>                l.bridges = v;
-<a href=#698 id=698 data-nosnippet>698</a>            }
-<a href=#699 id=699 data-nosnippet>699</a>        }
-<a href=#700 id=700 data-nosnippet>700</a>        scene.update(Rc::new(state.borrow().clone()));
-<a href=#701 id=701 data-nosnippet>701</a>        persist_view();
-<a href=#702 id=702 data-nosnippet>702</a>        <span class="prelude-val">Ok</span>(CommandResult::LayersApplied)
-<a href=#703 id=703 data-nosnippet>703</a>    })
-<a href=#704 id=704 data-nosnippet>704</a>    .unwrap_or(<span class="prelude-val">Err</span>(McpError::StateUnavailable))
-<a href=#705 id=705 data-nosnippet>705</a>}
-<a href=#706 id=706 data-nosnippet>706</a>
-<a href=#707 id=707 data-nosnippet>707</a><span class="doccomment">/// Hands the loaded map to the game host so `request_move` can
-<a href=#708 id=708 data-nosnippet>708</a>/// validate against it. Called once at scene load; the `Rc` is
-<a href=#709 id=709 data-nosnippet>709</a>/// cloned into an `Arc` so the host stays `Send`.
-<a href=#710 id=710 data-nosnippet>710</a></span><span class="kw">pub fn </span>set_game_map(map: Rc&lt;GameMap&gt;) {
-<a href=#711 id=711 data-nosnippet>711</a>    with_game_host(|host| host.set_map(Arc::new(map.as_ref().clone())));
-<a href=#712 id=712 data-nosnippet>712</a>}
-<a href=#713 id=713 data-nosnippet>713</a>
-<a href=#714 id=714 data-nosnippet>714</a><span class="doccomment">/// Publishes the current session snapshot (`move_log`, `game_config`,
-<a href=#715 id=715 data-nosnippet>715</a>/// resource subscribers). Safe to call unconditionally.
-<a href=#716 id=716 data-nosnippet>716</a></span><span class="kw">pub fn </span>publish_game(session: <span class="prelude-ty">Option</span>&lt;GameSession&gt;) {
-<a href=#717 id=717 data-nosnippet>717</a>    MCP_STATE_WATCH.with(|slot| {
-<a href=#718 id=718 data-nosnippet>718</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(tx) = slot.borrow().as_ref().cloned() <span class="kw">else </span>{ <span class="kw">return </span>};
-<a href=#719 id=719 data-nosnippet>719</a>        tx.send_modify(|doc| doc.game = session);
-<a href=#720 id=720 data-nosnippet>720</a>    });
-<a href=#721 id=721 data-nosnippet>721</a>}
-<a href=#722 id=722 data-nosnippet>722</a>
-<a href=#723 id=723 data-nosnippet>723</a><span class="doccomment">/// Publishes the current anchor/surface snapshot for MCP consumers.
-<a href=#724 id=724 data-nosnippet>724</a>/// Safe to call unconditionally - without [`attach`] the slot is
-<a href=#725 id=725 data-nosnippet>725</a>/// `None` and this is a no-op.
-<a href=#726 id=726 data-nosnippet>726</a></span><span class="kw">pub fn </span>publish_state(anchor: <span class="kw-2">&amp;</span>AnchorState, surface: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>SurfaceMm&gt;) {
-<a href=#727 id=727 data-nosnippet>727</a>    MCP_STATE_WATCH.with(|slot| {
-<a href=#728 id=728 data-nosnippet>728</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(tx) = slot.borrow().as_ref().cloned() <span class="kw">else </span>{ <span class="kw">return </span>};
-<a href=#729 id=729 data-nosnippet>729</a>        <span class="kw">let </span>snapshot = AnchorStateSnapshot::captured(anchor, surface);
-<a href=#730 id=730 data-nosnippet>730</a>        tx.send_modify(|doc| doc.anchor = snapshot);
-<a href=#731 id=731 data-nosnippet>731</a>    });
-<a href=#732 id=732 data-nosnippet>732</a>}
-<a href=#733 id=733 data-nosnippet>733</a>
-<a href=#734 id=734 data-nosnippet>734</a><span class="doccomment">/// Publishes the loaded map's static facts (`map_info` tool).
-<a href=#735 id=735 data-nosnippet>735</a></span><span class="kw">pub fn </span>publish_map(info: MapInfo) {
-<a href=#736 id=736 data-nosnippet>736</a>    MCP_STATE_WATCH.with(|slot| {
-<a href=#737 id=737 data-nosnippet>737</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(tx) = slot.borrow().as_ref().cloned() <span class="kw">else </span>{ <span class="kw">return </span>};
-<a href=#738 id=738 data-nosnippet>738</a>        tx.send_modify(|doc| doc.map = <span class="prelude-val">Some</span>(info));
-<a href=#739 id=739 data-nosnippet>739</a>    });
-<a href=#740 id=740 data-nosnippet>740</a>}
+<a href=#696 id=696 data-nosnippet>696</a>            <span class="kw">let </span>t = <span class="kw-2">&amp;mut </span>l.transports;
+<a href=#697 id=697 data-nosnippet>697</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.taxi {
+<a href=#698 id=698 data-nosnippet>698</a>                t.taxi = v;
+<a href=#699 id=699 data-nosnippet>699</a>            }
+<a href=#700 id=700 data-nosnippet>700</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.bus {
+<a href=#701 id=701 data-nosnippet>701</a>                t.bus = v;
+<a href=#702 id=702 data-nosnippet>702</a>            }
+<a href=#703 id=703 data-nosnippet>703</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.metro {
+<a href=#704 id=704 data-nosnippet>704</a>                t.metro = v;
+<a href=#705 id=705 data-nosnippet>705</a>            }
+<a href=#706 id=706 data-nosnippet>706</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.batobus {
+<a href=#707 id=707 data-nosnippet>707</a>                t.batobus = v;
+<a href=#708 id=708 data-nosnippet>708</a>            }
+<a href=#709 id=709 data-nosnippet>709</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.underground {
+<a href=#710 id=710 data-nosnippet>710</a>                t.underground = v;
+<a href=#711 id=711 data-nosnippet>711</a>            }
+<a href=#712 id=712 data-nosnippet>712</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.parallel_transports {
+<a href=#713 id=713 data-nosnippet>713</a>                l.parallel_transports = v;
+<a href=#714 id=714 data-nosnippet>714</a>            }
+<a href=#715 id=715 data-nosnippet>715</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(lines) = <span class="kw-2">&amp;</span>mask.hide_lines {
+<a href=#716 id=716 data-nosnippet>716</a>                l.hidden_lines = lines.iter().map(|name| LineName::from(name.as_str())).collect();
+<a href=#717 id=717 data-nosnippet>717</a>            }
+<a href=#718 id=718 data-nosnippet>718</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(transports) = <span class="kw-2">&amp;</span>mask.highlight {
+<a href=#719 id=719 data-nosnippet>719</a>                l.highlight = transports
+<a href=#720 id=720 data-nosnippet>720</a>                    .iter()
+<a href=#721 id=721 data-nosnippet>721</a>                    .map(|name| {
+<a href=#722 id=722 data-nosnippet>722</a>                        name.parse::&lt;Transport&gt;()
+<a href=#723 id=723 data-nosnippet>723</a>                            .map_err(|<span class="kw">_</span>| McpError::InvalidParams(<span class="macro">format!</span>(<span class="string">"unknown transport {name}"</span>)))
+<a href=#724 id=724 data-nosnippet>724</a>                    })
+<a href=#725 id=725 data-nosnippet>725</a>                    .collect::&lt;<span class="prelude-ty">Result</span>&lt;<span class="kw">_</span>, <span class="kw">_</span>&gt;&gt;()<span class="question-mark">?</span>;
+<a href=#726 id=726 data-nosnippet>726</a>            }
+<a href=#727 id=727 data-nosnippet>727</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.stations {
+<a href=#728 id=728 data-nosnippet>728</a>                l.stations = v;
+<a href=#729 id=729 data-nosnippet>729</a>            }
+<a href=#730 id=730 data-nosnippet>730</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.labels {
+<a href=#731 id=731 data-nosnippet>731</a>                l.labels = v;
+<a href=#732 id=732 data-nosnippet>732</a>            }
+<a href=#733 id=733 data-nosnippet>733</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.numbers {
+<a href=#734 id=734 data-nosnippet>734</a>                l.numbers = v;
+<a href=#735 id=735 data-nosnippet>735</a>            }
+<a href=#736 id=736 data-nosnippet>736</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.scores {
+<a href=#737 id=737 data-nosnippet>737</a>                l.scores = v;
+<a href=#738 id=738 data-nosnippet>738</a>            }
+<a href=#739 id=739 data-nosnippet>739</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(mode) = <span class="kw-2">&amp;</span>mask.label_mode {
+<a href=#740 id=740 data-nosnippet>740</a>                l.label_mode = mode.parse().map_err(|<span class="kw">_</span>| McpError::InvalidParams(<span class="macro">format!</span>(<span class="string">"unknown label_mode {mode}"</span>)))<span class="question-mark">?</span>;
+<a href=#741 id=741 data-nosnippet>741</a>            }
+<a href=#742 id=742 data-nosnippet>742</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(mode) = <span class="kw-2">&amp;</span>mask.landmark_mode {
+<a href=#743 id=743 data-nosnippet>743</a>                l.landmark_mode = mode.parse().map_err(|<span class="kw">_</span>| McpError::InvalidParams(<span class="macro">format!</span>(<span class="string">"unknown landmark_mode {mode}"</span>)))<span class="question-mark">?</span>;
+<a href=#744 id=744 data-nosnippet>744</a>            }
+<a href=#745 id=745 data-nosnippet>745</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(mode) = <span class="kw-2">&amp;</span>mask.district_mode {
+<a href=#746 id=746 data-nosnippet>746</a>                l.district_mode = mode.parse().map_err(|<span class="kw">_</span>| McpError::InvalidParams(<span class="macro">format!</span>(<span class="string">"unknown district_mode {mode}"</span>)))<span class="question-mark">?</span>;
+<a href=#747 id=747 data-nosnippet>747</a>            }
+<a href=#748 id=748 data-nosnippet>748</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(mode) = <span class="kw-2">&amp;</span>mask.park_mode {
+<a href=#749 id=749 data-nosnippet>749</a>                l.park_mode = mode.parse().map_err(|<span class="kw">_</span>| McpError::InvalidParams(<span class="macro">format!</span>(<span class="string">"unknown park_mode {mode}"</span>)))<span class="question-mark">?</span>;
+<a href=#750 id=750 data-nosnippet>750</a>            }
+<a href=#751 id=751 data-nosnippet>751</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(mode) = <span class="kw-2">&amp;</span>mask.house_mode {
+<a href=#752 id=752 data-nosnippet>752</a>                l.house_mode = mode.parse().map_err(|<span class="kw">_</span>| McpError::InvalidParams(<span class="macro">format!</span>(<span class="string">"unknown house_mode {mode}"</span>)))<span class="question-mark">?</span>;
+<a href=#753 id=753 data-nosnippet>753</a>            }
+<a href=#754 id=754 data-nosnippet>754</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.compass {
+<a href=#755 id=755 data-nosnippet>755</a>                l.compass = v;
+<a href=#756 id=756 data-nosnippet>756</a>            }
+<a href=#757 id=757 data-nosnippet>757</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(v) = mask.bridges {
+<a href=#758 id=758 data-nosnippet>758</a>                l.bridges = v;
+<a href=#759 id=759 data-nosnippet>759</a>            }
+<a href=#760 id=760 data-nosnippet>760</a>        }
+<a href=#761 id=761 data-nosnippet>761</a>        scene.update(Rc::new(state.borrow().clone()));
+<a href=#762 id=762 data-nosnippet>762</a>        persist_view();
+<a href=#763 id=763 data-nosnippet>763</a>        <span class="prelude-val">Ok</span>(CommandResult::LayersApplied)
+<a href=#764 id=764 data-nosnippet>764</a>    })
+<a href=#765 id=765 data-nosnippet>765</a>    .unwrap_or(<span class="prelude-val">Err</span>(McpError::StateUnavailable))
+<a href=#766 id=766 data-nosnippet>766</a>}
+<a href=#767 id=767 data-nosnippet>767</a>
+<a href=#768 id=768 data-nosnippet>768</a><span class="doccomment">/// Hands the loaded map to the game host so `request_move` can
+<a href=#769 id=769 data-nosnippet>769</a>/// validate against it. Called once at scene load; the `Rc` is
+<a href=#770 id=770 data-nosnippet>770</a>/// cloned into an `Arc` so the host stays `Send`.
+<a href=#771 id=771 data-nosnippet>771</a></span><span class="kw">pub fn </span>set_game_map(map: Rc&lt;GameMap&gt;) {
+<a href=#772 id=772 data-nosnippet>772</a>    with_game_host(|host| host.set_map(Arc::new(map.as_ref().clone())));
+<a href=#773 id=773 data-nosnippet>773</a>}
+<a href=#774 id=774 data-nosnippet>774</a>
+<a href=#775 id=775 data-nosnippet>775</a><span class="doccomment">/// Publishes the current session snapshot (`move_log`, `game_config`,
+<a href=#776 id=776 data-nosnippet>776</a>/// resource subscribers). Safe to call unconditionally.
+<a href=#777 id=777 data-nosnippet>777</a></span><span class="kw">pub fn </span>publish_game(session: <span class="prelude-ty">Option</span>&lt;GameSession&gt;) {
+<a href=#778 id=778 data-nosnippet>778</a>    MCP_STATE_WATCH.with(|slot| {
+<a href=#779 id=779 data-nosnippet>779</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(tx) = slot.borrow().as_ref().cloned() <span class="kw">else </span>{ <span class="kw">return </span>};
+<a href=#780 id=780 data-nosnippet>780</a>        tx.send_modify(|doc| doc.game = session);
+<a href=#781 id=781 data-nosnippet>781</a>    });
+<a href=#782 id=782 data-nosnippet>782</a>}
+<a href=#783 id=783 data-nosnippet>783</a>
+<a href=#784 id=784 data-nosnippet>784</a><span class="doccomment">/// Publishes the current anchor/surface snapshot for MCP consumers.
+<a href=#785 id=785 data-nosnippet>785</a>/// Safe to call unconditionally - without [`attach`] the slot is
+<a href=#786 id=786 data-nosnippet>786</a>/// `None` and this is a no-op.
+<a href=#787 id=787 data-nosnippet>787</a></span><span class="kw">pub fn </span>publish_state(anchor: <span class="kw-2">&amp;</span>AnchorState, surface: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>SurfaceMm&gt;) {
+<a href=#788 id=788 data-nosnippet>788</a>    MCP_STATE_WATCH.with(|slot| {
+<a href=#789 id=789 data-nosnippet>789</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(tx) = slot.borrow().as_ref().cloned() <span class="kw">else </span>{ <span class="kw">return </span>};
+<a href=#790 id=790 data-nosnippet>790</a>        <span class="kw">let </span>snapshot = AnchorStateSnapshot::captured(anchor, surface);
+<a href=#791 id=791 data-nosnippet>791</a>        tx.send_modify(|doc| doc.anchor = snapshot);
+<a href=#792 id=792 data-nosnippet>792</a>    });
+<a href=#793 id=793 data-nosnippet>793</a>}
+<a href=#794 id=794 data-nosnippet>794</a>
+<a href=#795 id=795 data-nosnippet>795</a><span class="doccomment">/// Publishes the loaded map's static facts (`map_info` tool).
+<a href=#796 id=796 data-nosnippet>796</a></span><span class="kw">pub fn </span>publish_map(info: MapInfo) {
+<a href=#797 id=797 data-nosnippet>797</a>    MCP_STATE_WATCH.with(|slot| {
+<a href=#798 id=798 data-nosnippet>798</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(tx) = slot.borrow().as_ref().cloned() <span class="kw">else </span>{ <span class="kw">return </span>};
+<a href=#799 id=799 data-nosnippet>799</a>        tx.send_modify(|doc| doc.map = <span class="prelude-val">Some</span>(info));
+<a href=#800 id=800 data-nosnippet>800</a>    });
+<a href=#801 id=801 data-nosnippet>801</a>}
 </code></pre></div></section></main></body></html>

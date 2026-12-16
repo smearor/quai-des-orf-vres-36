@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["SNAP_RADIUS_MM"],"mod":["imp"],"struct":["MapScene"]};
+window.SIDEBAR_ITEMS = {"constant":["SNAP_RADIUS_MM"],"fn":["scale_bucket"],"struct":["CacheKey","MapScene","Shared"]};
