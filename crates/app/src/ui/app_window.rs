@@ -71,6 +71,8 @@ pub struct AppWindow {
     stack: gtk4::Stack,
     /// The setup status page.
     setup: adw::StatusPage,
+    /// The button skipping the tangible wait (virtual anchor mode).
+    continue_button: gtk4::Button,
     /// The map scene widget.
     scene: MapScene,
     /// Fluent lookups.
@@ -90,13 +92,28 @@ impl AppWindow {
             .description(l10n.msg_key(LabelKey("daemon-connecting")))
             .icon_name("qdo-map-symbolic")
             .build();
+        // Continues without the tower: flips to the map on the
+        // virtual anchor - a placed tower takes over seamlessly.
+        let continue_button = gtk4::Button::builder()
+            .label(l10n.msg_key(LabelKey("continue-without-tower")))
+            .halign(Align::Center)
+            .css_classes(["pill", "suggested-action"])
+            .build();
+        {
+            let stack = stack.clone();
+            continue_button.connect_clicked(move |_| {
+                crate::mcp_bridge::frame_map();
+                stack.set_visible_child_name("map");
+            });
+        }
+        setup.set_child(Some(&continue_button));
         stack.add_named(&setup, Some("setup"));
 
         let scene = MapScene::new();
         // The map page carries the on-screen control bar as an
         // overlay at the screen edge (independent of the map camera).
         let map_page = gtk4::Overlay::new();
-        map_page.set_child(Some(&scene));
+        map_page.set_child(Some(scene.widget()));
         for menu in controls(&l10n, &settings) {
             map_page.add_overlay(&menu);
         }
@@ -166,6 +183,7 @@ impl AppWindow {
             window,
             stack,
             setup,
+            continue_button,
             scene,
             l10n,
             settings,
@@ -194,13 +212,19 @@ impl AppWindow {
             let _ = tx.send_blocking(result);
         });
 
-        let map = GameMap::for_city(city).map(Rc::new).ok();
+        // The scene runs on the virtual anchor until the daemon
+        // feeds tangible poses - it goes up now so the continue
+        // button can skip the wait at any point (or without a
+        // daemon at all).
         let scale = self.settings.map_scale;
+        let state = GameMap::for_city(city).map(Rc::new).ok().map(|map| self.build_scene(map, scale));
+        self.continue_button.set_sensitive(state.is_some());
+
         let this = self.clone();
         MainContext::default().spawn_local(async move {
             match rx.recv().await {
                 Ok(Ok((source, _pattern_id, events))) => {
-                    this.on_connected(&controller, source, events, map, scale);
+                    this.on_connected(&controller, source, events, state);
                 }
                 Ok(Err(err)) => {
                     warn!("daemon handshake failed: {err}");
@@ -215,41 +239,12 @@ impl AppWindow {
         });
     }
 
-    /// Connect succeeded: store the source, report the surface size in
-    /// the status line and start the tangible event pump feeding the
-    /// scene.
-    fn on_connected(
-        self: &Rc<Self>,
-        controller: &Rc<RefCell<Controller>>,
-        source: GraphQlSource,
-        events: async_channel::Receiver<TangibleEvent>,
-        map: Option<Rc<GameMap>>,
-        scale: MapScale,
-    ) {
-        let (status, surface) = {
-            let mut controller = controller.borrow_mut();
-            let surface = controller.host().surface(&source).ok();
-            controller.set_source(source);
-            let status = match surface {
-                Some(surface) => format!(
-                    "{} ({:.0} x {:.0} mm)",
-                    self.l10n.msg_key(LabelKey("daemon-ready")),
-                    surface.width.as_f64(),
-                    surface.height.as_f64()
-                ),
-                None => self.l10n.msg_key(LabelKey("daemon-ready")),
-            };
-            (status, surface)
-        };
-        let prompt = self.l10n.msg_key(LabelKey("place-tower"));
-        self.setup.set_description(Some(&format!("{status}\n\n{prompt}")));
-        info!("daemon handshake complete");
-
-        let Some(map) = map else {
-            self.setup.set_description(Some("map dataset failed to load"));
-            return;
-        };
-        let state = Rc::new(RefCell::new(self.scene_state(&map, surface, scale)));
+    /// Builds the scene state, registers it for the MCP tools and
+    /// installs the tap/two-finger/mouse controllers - everything
+    /// daemon-independent. Returns the shared state the daemon
+    /// event pump mutates once connected.
+    fn build_scene(&self, map: Rc<GameMap>, scale: MapScale) -> Rc<RefCell<SceneState>> {
+        let state = Rc::new(RefCell::new(self.scene_state(&map, None, scale)));
         let stack = self.stack.clone();
         register_scene(&state, &self.scene, Rc::new(move || stack.set_visible_child_name("map")));
 
@@ -463,8 +458,8 @@ impl AppWindow {
                 Propagation::Proceed
             });
         }
-        self.scene.add_controller(legacy);
-        self.scene.add_controller(gesture.clone());
+        self.scene.widget().add_controller(legacy);
+        self.scene.widget().add_controller(gesture.clone());
 
         let scroll = EventControllerScroll::new(EventControllerScrollFlags::VERTICAL);
         {
@@ -492,8 +487,48 @@ impl AppWindow {
                 scene.update(Rc::new(state.borrow().clone()));
                 Propagation::Stop
             });
-            self.scene.add_controller(scroll);
+            self.scene.widget().add_controller(scroll);
         }
+        state
+    }
+
+    /// Connect succeeded: store the source, report the surface size in
+    /// the status line and start the tangible event pump feeding the
+    /// scene.
+    fn on_connected(
+        self: &Rc<Self>,
+        controller: &Rc<RefCell<Controller>>,
+        source: GraphQlSource,
+        events: async_channel::Receiver<TangibleEvent>,
+        state: Option<Rc<RefCell<SceneState>>>,
+    ) {
+        let (status, surface) = {
+            let mut controller = controller.borrow_mut();
+            let surface = controller.host().surface(&source).ok();
+            controller.set_source(source);
+            let status = match surface {
+                Some(surface) => format!(
+                    "{} ({:.0} x {:.0} mm)",
+                    self.l10n.msg_key(LabelKey("daemon-ready")),
+                    surface.width.as_f64(),
+                    surface.height.as_f64()
+                ),
+                None => self.l10n.msg_key(LabelKey("daemon-ready")),
+            };
+            (status, surface)
+        };
+        let prompt = self.l10n.msg_key(LabelKey("place-tower"));
+        self.setup.set_description(Some(&format!("{status}\n\n{prompt}")));
+        info!("daemon handshake complete");
+
+        let Some(state) = state else {
+            self.setup.set_description(Some("map dataset failed to load"));
+            return;
+        };
+        // The scene went up before the daemon answered - the real
+        // surface metrics only arrive now.
+        state.borrow_mut().surface = surface;
+        self.scene.update(Rc::new(state.borrow().clone()));
 
         // Event pump: tangible events arrive on the glib loop; every
         // pose updates the scene; the first tracked anchor advances

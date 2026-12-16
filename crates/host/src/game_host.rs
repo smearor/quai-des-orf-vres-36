@@ -21,8 +21,7 @@ use qdo36_session::GameConfig;
 use qdo36_session::GameSession;
 use qdo36_session::PlayerToken;
 use qdo36_session::RevealPreset;
-use rand::Rng;
-use rand::rngs::StdRng;
+use smearor_commons_noise::Splitmix64;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -36,13 +35,13 @@ pub struct GameHost {
     /// Issued agent credentials → claimed seat.
     players: BTreeMap<PlayerToken, Role>,
     /// Deal/token draw source.
-    rng: StdRng,
+    rng: Splitmix64,
 }
 
 impl GameHost {
-    /// A host with the given draw source (`StdRng::seed_from_u64` in
-    /// tests, `from_rng` in the app).
-    pub fn with_rng(rng: StdRng) -> Self {
+    /// A host with the given draw source (`Splitmix64::new` in tests,
+    /// `Splitmix64::random` in the app).
+    pub fn with_rng(rng: Splitmix64) -> Self {
         Self {
             session: None,
             map: None,
@@ -198,11 +197,11 @@ mod tests {
     use qdo36_material::TicketKind;
     use qdo36_mcp::RoleClaim;
     use qdo36_moves::MoveKind;
-    use rand::SeedableRng;
+    use smearor_commons_noise::Seed;
 
     fn host() -> GameHost {
         let map = GameMap::bundled().unwrap_or_else(|_| panic!("map"));
-        let mut host = GameHost::with_rng(StdRng::seed_from_u64(36));
+        let mut host = GameHost::with_rng(Splitmix64::new(Seed(36)));
         host.set_map(Arc::new(map));
         host
     }

@@ -21,6 +21,7 @@ controls-shot-all = Take screenshot
 controls-shot-area = Select screenshot area
 controls-style = Style
 controls-tools = Tools
+continue-without-tower = Continue without the tower
 daemon-connecting = Connecting to daemon…
 daemon-ready = Daemon connected
 daemon-unreachable = Daemon unreachable

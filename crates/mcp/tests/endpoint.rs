@@ -8,8 +8,8 @@ use qdo36_mcp::CommandResult;
 use qdo36_mcp::GameRequest;
 use qdo36_mcp::StateSnapshot;
 use qdo36_mcp::spawn_http;
-use rand::SeedableRng;
-use rand::rngs::StdRng;
+use smearor_commons_noise::Seed;
+use smearor_commons_noise::Splitmix64;
 use std::net::SocketAddr;
 use std::time::Duration;
 use tokio::io::AsyncReadExt;
@@ -159,7 +159,7 @@ async fn plays_a_move_end_to_end() {
 
     let map = GameMap::bundled().unwrap_or_else(|_| panic!("bundled map"));
     tokio::spawn(async move {
-        let mut host = GameHost::with_rng(StdRng::seed_from_u64(36));
+        let mut host = GameHost::with_rng(Splitmix64::new(Seed(36)));
         host.set_map(std::sync::Arc::new(map));
         while let Ok(request) = command_rx.recv().await {
             let _ = request.reply.send(host.handle(&request.command));

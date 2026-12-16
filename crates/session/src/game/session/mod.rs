@@ -30,10 +30,9 @@ use qdo36_moves::Hop;
 use qdo36_moves::MoveError;
 use qdo36_moves::MoveOutcome;
 use qdo36_moves::MoveRequest;
-use rand::Rng;
-use rand::seq::IndexedRandom;
 use serde::Deserialize;
 use serde::Serialize;
+use smearor_commons_noise::Splitmix64;
 use std::collections::BTreeMap;
 
 use crate::GameConfig;
@@ -65,15 +64,20 @@ impl GameSession {
     ///
     /// `rng` is injected so deals are reproducible - tests and the
     /// balancing simulator seed it deterministically.
-    pub fn deal(config: GameConfig, map: &GameMap, rng: &mut impl Rng) -> Result<Self, SessionError> {
+    pub fn deal(config: GameConfig, map: &GameMap, rng: &mut Splitmix64) -> Result<Self, SessionError> {
         config.validate()?;
         let seats = SeatCount::for_game(config.detectives);
         let starts: Vec<StationId> = map.start_stations().map(|station| station.id).collect();
-        let dealt: Vec<StationId> = starts.sample(rng, seats.as_usize()).copied().collect();
+        let mut dealt: Vec<StationId> = starts;
+        for index in 0..seats.as_usize().min(dealt.len()) {
+            let pick = rng.next_range(index as u64..dealt.len() as u64) as usize;
+            dealt.swap(index, pick);
+        }
+        dealt.truncate(seats.as_usize());
         if dealt.len() < seats.as_usize() {
             return Err(SessionError::TooFewStartStations {
                 needed: seats,
-                available: SeatCount::of_len(starts.len()),
+                available: SeatCount::of_len(dealt.len()),
             });
         }
         // Deal layout: one station per detective, the last one hides

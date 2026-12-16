@@ -21,6 +21,7 @@ controls-shot-all = Screenshot aufnehmen
 controls-shot-area = Screenshot-Bereich auswählen
 controls-style = Stil
 controls-tools = Werkzeuge
+continue-without-tower = Ohne Eiffelturm fortfahren
 daemon-connecting = Verbinde mit Daemon…
 daemon-ready = Daemon verbunden
 daemon-unreachable = Daemon nicht erreichbar

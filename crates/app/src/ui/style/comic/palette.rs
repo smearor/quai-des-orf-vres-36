@@ -2,14 +2,14 @@
 
 use crate::ui::style::StyleColor;
 use crate::ui::style::StylePalette;
+use crate::ui::style::style_palette;
 use smearor_commons_color::Color;
-use smearor_commons_color::palette;
 use std::sync::LazyLock;
 
 /// Flat fills on a dark comic-board field, cream station discs,
 /// orange accents.
 pub(crate) static PALETTE: LazyLock<StylePalette> = LazyLock::new(|| {
-    palette! {
+    style_palette! {
         // #1A1714 - dark field the board paints on.
         StyleColor::Paper => Color::<f64>::new(0.10, 0.09, 0.08),
         // #26211C - node outlines.

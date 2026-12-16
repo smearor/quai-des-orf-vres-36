@@ -44,12 +44,11 @@ use qdo36_tangibles::AnchorState;
 use qdo36_tangibles::MapScale;
 use qdo36_tangibles::ScaleFactor;
 use qdo36_tangibles::SurfaceMm;
-use rand::SeedableRng;
-use rand::rngs::StdRng;
 use smearor_commons_geometry::Millimeters;
 use smearor_commons_geometry::Pixels;
 use smearor_commons_geometry::RotationRad;
 use smearor_commons_geometry::Vec2;
+use smearor_commons_noise::Splitmix64;
 use std::cell::Cell;
 use std::cell::RefCell;
 use std::net::SocketAddr;
@@ -57,6 +56,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 use tangible_objects_model::DisplayRotation;
+use tangible_objects_model::Region;
 use tokio::sync::watch::Sender;
 use tokio::sync::watch::channel;
 use tracing::info;
@@ -175,7 +175,7 @@ pub fn attach(addr: SocketAddr) {
     let (watch_tx, watch_rx) = channel(StateSnapshot::default());
     let (command_tx, command_rx) = unbounded::<GameRequest>();
     MCP_STATE_WATCH.with(|slot| *slot.borrow_mut() = Some(watch_tx));
-    GAME_HOST.with(|slot| *slot.borrow_mut() = Some(GameHost::with_rng(StdRng::from_rng(&mut rand::rng()))));
+    GAME_HOST.with(|slot| *slot.borrow_mut() = Some(GameHost::with_rng(Splitmix64::random())));
     spawn_http(command_tx, watch_rx, addr);
     info!(%addr, "MCP endpoint attached");
     MainContext::default().spawn_local(async move {
@@ -523,8 +523,6 @@ pub(crate) fn zoom_by(factor: f64) {
 /// of the window's smaller side; one station keeps the zoom unless
 /// `zoom` overrides.
 fn goto(stations: &[StationId], zoom: Option<MapScale>) -> CommandReply {
-    use gtk4::prelude::WidgetExt;
-
     with_scene(|state, scene| {
         {
             let mut state = state.borrow_mut();
@@ -532,12 +530,7 @@ fn goto(stations: &[StationId], zoom: Option<MapScale>) -> CommandReply {
             if positions.is_empty() {
                 return Err(McpError::InvalidParams(format!("unknown station(s) {stations:?}")));
             }
-            let (width, height) = match (scene.width(), scene.height()) {
-                (w, h) if w > 0 && h > 0 => (w, h),
-                _ => APP_WINDOW
-                    .with(|slot| slot.borrow().as_ref().map(|w| (w.width(), w.height())))
-                    .unwrap_or((0, 0)),
-            };
+            let (width, height) = view_size_px(scene);
             let stage = RenderStage::new(&state, state.anchor.pose(), Pixels::new(width as f64), Pixels::new(height as f64));
             let center = Vec2::new(
                 positions.iter().map(|pos| pos.x).sum::<f64>() / positions.len() as f64,
@@ -572,6 +565,74 @@ pub(crate) fn reset_view() {
         }
         scene.update(Rc::new(state.borrow().clone()));
     });
+}
+
+/// Centers the playable area under the view's midpoint and picks
+/// the zoom framing it - the "continue without tangible" entry
+/// point lands on a framed map instead of the default pose's
+/// corner at physical scale.
+pub(crate) fn frame_map() {
+    with_scene(|state, scene| {
+        {
+            let (width, height) = view_size_px(scene);
+            let mut state = state.borrow_mut();
+            let frame = stations_region(&state.map).unwrap_or_else(|| state.map.bounds());
+            let stage = RenderStage::new(&state, state.anchor.pose(), Pixels::new(width as f64), Pixels::new(height as f64));
+            // Screen px per map-mm is zoom * fit.scale - the zoom
+            // fitting the play area on ~90 % of the view is
+            // target_px / (map_mm * fit.scale).
+            let zoom = 0.9 * (width as f64 / frame.width().as_f64()).min(height as f64 / frame.height().as_f64()) / stage.fit.scale.as_f64();
+            if let Ok(scale) = MapScale::try_new(zoom.clamp(MapScale::MIN.factor(), MapScale::MAX.factor())) {
+                state.scale = scale;
+            }
+            // The pan belongs to the framed zoom - re-stage so the
+            // center lands under the view's midpoint exactly.
+            let stage = RenderStage::new(&state, state.anchor.pose(), Pixels::new(width as f64), Pixels::new(height as f64));
+            state.pan = stage.pan_for(frame.center(), PxPos::new(width as f64 / 2.0, height as f64 / 2.0));
+        }
+        scene.update(Rc::new(state.borrow().clone()));
+    });
+}
+
+/// The station positions' bounding box padded by a small margin -
+/// the playable area `frame_map` targets (the dataset bounds
+/// carry a wide drawable margin around it).
+fn stations_region(map: &GameMap) -> Option<Region> {
+    let mut x_min = f64::INFINITY;
+    let mut y_min = f64::INFINITY;
+    let mut x_max = f64::NEG_INFINITY;
+    let mut y_max = f64::NEG_INFINITY;
+    for station in map.stations() {
+        x_min = x_min.min(station.pos.x);
+        y_min = y_min.min(station.pos.y);
+        x_max = x_max.max(station.pos.x);
+        y_max = y_max.max(station.pos.y);
+    }
+    if x_min >= x_max || y_min >= y_max {
+        return None;
+    }
+    Some(
+        Region {
+            x_min: Millimeters::new(x_min),
+            y_min: Millimeters::new(y_min),
+            x_max: Millimeters::new(x_max),
+            y_max: Millimeters::new(y_max),
+        }
+        .inset(Millimeters::new(-10.0)),
+    )
+}
+
+/// The current view size in px: the scene's allocation, falling
+/// back to the window (a not-yet-shown scene has no allocation).
+fn view_size_px(scene: &MapScene) -> (i32, i32) {
+    use gtk4::prelude::WidgetExt;
+
+    match (scene.width(), scene.height()) {
+        (w, h) if w > 0 && h > 0 => (w, h),
+        _ => APP_WINDOW
+            .with(|slot| slot.borrow().as_ref().map(|w| (w.width(), w.height())))
+            .unwrap_or((0, 0)),
+    }
 }
 
 /// Mutates the layer set (overlay menu checkboxes).

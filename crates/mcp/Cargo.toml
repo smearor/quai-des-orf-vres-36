@@ -28,4 +28,4 @@ tracing.workspace = true
 
 [dev-dependencies]
 qdo36-host = { path = "../host" }
-rand.workspace = true
+smearor-commons-noise.workspace = true

@@ -16,8 +16,10 @@ pub struct MapScale(f64);
 impl MapScale {
     /// Smallest usable zoom (map shrunk to half-size on the table).
     pub const MIN: MapScale = MapScale(0.5);
-    /// Largest usable zoom (a 600 mm map spans 3 m of table).
-    pub const MAX: MapScale = MapScale(5.0);
+    /// Largest usable zoom - on the table a 600 mm map would span
+    /// ~10 m; the high ceiling mainly serves virtual-mode detail
+    /// inspection (no tangible, screen-only zoom).
+    pub const MAX: MapScale = MapScale(16.0);
     /// Neutral zoom.
     pub const ONE: MapScale = MapScale(1.0);
     /// Zoom step factor applied by the overlay's +/- controls.
@@ -114,7 +116,7 @@ mod tests {
     fn rejects_out_of_range() {
         assert!(MapScale::try_new(0.0).is_err());
         assert!(MapScale::try_new(f64::NAN).is_err());
-        assert!(MapScale::try_new(9.9).is_err());
+        assert!(MapScale::try_new(42.0).is_err());
         assert!(MapScale::try_new(2.1).is_ok());
     }
 }

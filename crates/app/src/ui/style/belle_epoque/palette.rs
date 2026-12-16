@@ -2,14 +2,14 @@
 
 use crate::ui::style::StyleColor;
 use crate::ui::style::StylePalette;
+use crate::ui::style::style_palette;
 use smearor_commons_color::Color;
-use smearor_commons_color::palette;
 use std::sync::LazyLock;
 
 /// Parchment field, sepia engraving ink, muted gold accents - the
 /// same voice as the generated masters.
 pub(crate) static PALETTE: LazyLock<StylePalette> = LazyLock::new(|| {
-    palette! {
+    style_palette! {
         // #F7EBD0 - parchment field.
         StyleColor::Paper => Color::<f64>::new(0.97, 0.92, 0.81),
         // #542C15 - sepia engraving ink: outlines, hairlines, anchor disc.

@@ -36,6 +36,7 @@ pub use map_style::MapStyle;
 pub use neon::NeonStyle;
 pub use outer_spec::OuterSpec;
 pub use palette::StylePalette;
+pub(crate) use palette::style_palette;
 pub use park_spec::ParkSpot;
 pub use path::BuildingPathExt;
 pub use path::CaptionStyle;

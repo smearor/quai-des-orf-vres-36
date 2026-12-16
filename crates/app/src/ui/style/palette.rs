@@ -168,6 +168,18 @@ impl StylePalette {
     }
 }
 
+/// `style_palette!` - builds a `Palette<StyleColor, f64>` from
+/// `slot => Color` pairs; stands in for the retired
+/// `commons_color::palette!` macro.
+macro_rules! style_palette {
+    ($($slot:expr => $color:expr),+ $(,)?) => {
+        ::smearor_commons_color::Palette::builder()
+        $(.color($slot, $color))+
+        .build()
+    };
+}
+pub(crate) use style_palette;
+
 /// A [`StylePalette`] is built from its slot colors.
 impl From<Palette<StyleColor, f64>> for StylePalette {
     fn from(colors: Palette<StyleColor, f64>) -> Self {

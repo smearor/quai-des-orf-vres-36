@@ -24,6 +24,7 @@ pub use layer::LayerName;
 pub use layer::LayerToggle;
 pub use pose_animator::PoseAnimator;
 pub use render_stage::RenderStage;
+pub use render_stage::TextureStage;
 pub use route::RoutePlan;
 pub use route::WaterRoute;
 pub use scene::RenderParams;
@@ -84,15 +85,16 @@ const ANCHOR_HEIGHT: Millimeters = Millimeters::new(16.0);
 /// Height of the compass rose glyph (mm).
 const COMPASS_HEIGHT: Millimeters = Millimeters::new(26.0);
 
-/// Full scene render: paper, backdrop, edges, stations, anchor,
-/// overlay - each element delegated to the active `StyleRenderer`.
-/// `pose` is the interpolated anchor pose for this frame; `width`x
-/// `height` is the widget size in px.
-pub fn render(ctx: &Context, state: &SceneState, pose: AnchorPose, width: Pixels, height: Pixels) {
+/// Static raster pass: paper, backdrop, edges, stations, labels,
+/// compass - everything the cached texture carries; drawn in
+/// texture space via `stage` (map-mm -> texture-px at the bucketed
+/// scale, origin at the content bounds). `width`x`height` is the
+/// texture size in px; `center` is the screen center in texture px
+/// (the radial label/pin orientation, baked at raster time).
+pub fn render_static(ctx: &Context, state: &SceneState, stage: &TextureStage, width: Pixels, height: Pixels, center: PxPos) {
     let map = state.map.as_ref();
-    let stage = RenderStage::new(state, pose, width, height);
     let to_px = |pos| stage.to_px(pos);
-    let px_per_mm = stage.fit.scale;
+    let px_per_mm = stage.px_per_mm();
     let renderer = state.style.renderer();
 
     // Paper.
@@ -161,12 +163,12 @@ pub fn render(ctx: &Context, state: &SceneState, pose: AnchorPose, width: Pixels
     let water_segments = state.water_segments();
     let line_hidden = |edge: &Edge| edge.line.as_ref().is_some_and(|line| state.layers.hidden_lines.contains(line));
     // Radial orientation faces away from the *screen* center - the
-    // player's seat side - like the radial labels below.
-    let center = PxPos::from_px(width / 2.0, height / 2.0);
+    // player's seat side - like the radial labels below. `center`
+    // is baked in at raster time.
     if state.layers.landmarks {
         // Obstacle geometry the pins dodge: every station disc and
         // each edge's station-chain chords (px space).
-        let station_discs = station_discs(state, &stage);
+        let station_discs = station_discs(state, stage);
         let edge_segments: Vec<(PxPos, PxPos)> = map
             .edges()
             .iter()
@@ -723,6 +725,32 @@ pub fn render(ctx: &Context, state: &SceneState, pose: AnchorPose, width: Pixels
         }
     }
 
+    // Compass rose: rotates with the map, so it always reads map-north.
+    if state.layers.compass {
+        let compass_pos = to_px(state.compass_pos);
+        let compass_spec = ArtSpec {
+            family: ArtFamily::Map,
+            stem: AssetStem::new("compass"),
+            pos: compass_pos,
+            height: COMPASS_HEIGHT,
+            anchor: anchor::CENTER,
+            rotation: RotationRad::new(0.0),
+            alpha: Alpha::new(0.9),
+        };
+        state.assets.draw(ctx, state.style, &compass_spec, px_per_mm);
+    }
+}
+
+/// Live overlay pass: the anchor marker and the "tower missing"
+/// hint, drawn in widget space at the frame's pose - the only
+/// pose-/frame-dependent pieces, kept pixel-exact while the cached
+/// map resamples underneath.
+pub fn render_overlay(ctx: &Context, state: &SceneState, pose: AnchorPose, width: Pixels, height: Pixels) {
+    let stage = RenderStage::new(state, pose, width, height);
+    let to_px = |pos| stage.to_px(pos);
+    let px_per_mm = stage.fit.scale;
+    let renderer = state.style.renderer();
+
     // Anchor marker: the Eiffel pin artwork where the style ships one,
     // else the primitive ring.
     let tracked = matches!(state.anchor, AnchorState::Tracked(_));
@@ -740,21 +768,6 @@ pub fn render(ctx: &Context, state: &SceneState, pose: AnchorPose, width: Pixels
         renderer.draw_anchor(ctx, anchor_pos, tracked, px_per_mm);
     }
 
-    // Compass rose: rotates with the map, so it always reads map-north.
-    if state.layers.compass {
-        let compass_pos = to_px(state.compass_pos);
-        let compass_spec = ArtSpec {
-            family: ArtFamily::Map,
-            stem: AssetStem::new("compass"),
-            pos: compass_pos,
-            height: COMPASS_HEIGHT,
-            anchor: anchor::CENTER,
-            rotation: RotationRad::new(0.0),
-            alpha: Alpha::new(0.9),
-        };
-        state.assets.draw(ctx, state.style, &compass_spec, px_per_mm);
-    }
-
     // "Tower missing" hint - only while virtual; floats above
     // the menu strip at the screen edge.
     if let (Some(hint), AnchorState::Virtual(_)) = (&state.anchor_hint, state.anchor) {
@@ -765,13 +778,13 @@ pub fn render(ctx: &Context, state: &SceneState, pose: AnchorPose, width: Pixels
 /// The station obstacle discs the landmark pins dodge - position
 /// and radius in px (the radius pads the nominal station disc by
 /// ~10 %).
-fn station_discs(state: &SceneState, stage: &RenderStage) -> Vec<(PxPos, Pixels)> {
+fn station_discs(state: &SceneState, stage: &TextureStage) -> Vec<(PxPos, Pixels)> {
     state
         .map
         .stations()
         .map(|station| {
             let radius = STATION_RADIUS_MM * 1.1 * state.params.station_scale;
-            (stage.to_px(station.pos), stage.fit.scale.scale(radius))
+            (stage.to_px(station.pos), stage.px_per_mm().scale(radius))
         })
         .collect()
 }

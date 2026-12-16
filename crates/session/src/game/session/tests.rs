@@ -15,8 +15,8 @@ use qdo36_moves::MoveError;
 use qdo36_moves::MoveKind;
 use qdo36_moves::MoveOutcome;
 use qdo36_moves::MoveRequest;
-use rand::SeedableRng;
-use rand::rngs::StdRng;
+use smearor_commons_noise::Seed;
+use smearor_commons_noise::Splitmix64;
 
 use crate::GameConfig;
 use crate::GameSession;
@@ -26,7 +26,7 @@ use crate::GameSession;
 fn dealt() -> (GameSession, GameMap) {
     let map = GameMap::bundled().unwrap_or_else(|_| panic!("bundled map must load"));
     let config = GameConfig::for_map(map.meta());
-    let mut rng = StdRng::seed_from_u64(36);
+    let mut rng = Splitmix64::new(Seed(36));
     let session = GameSession::deal(config, &map, &mut rng).unwrap_or_else(|err| panic!("deal must succeed: {err}"));
     (session, map)
 }
@@ -77,7 +77,7 @@ fn deal_honors_configured_stocks() {
     let mut config = GameConfig::for_map(map.meta());
     config.detective_stock.taxi = 3;
     config.fugitive_stock.black = 1;
-    let session = GameSession::deal(config, &map, &mut StdRng::seed_from_u64(36)).unwrap_or_else(|_| panic!());
+    let session = GameSession::deal(config, &map, &mut Splitmix64::new(Seed(36))).unwrap_or_else(|_| panic!());
     assert_eq!(session.state.tickets[&Role::Detective(PawnId::new(0))].taxi, 3);
     assert_eq!(session.state.tickets[&Role::Fugitive].black, 1);
 }
@@ -86,8 +86,8 @@ fn deal_honors_configured_stocks() {
 fn deterministic_seed_repeats_the_deal() {
     let map = GameMap::bundled().unwrap_or_else(|_| panic!());
     let config = GameConfig::for_map(map.meta());
-    let a = GameSession::deal(config.clone(), &map, &mut StdRng::seed_from_u64(7)).unwrap_or_else(|_| panic!());
-    let b = GameSession::deal(config, &map, &mut StdRng::seed_from_u64(7)).unwrap_or_else(|_| panic!());
+    let a = GameSession::deal(config.clone(), &map, &mut Splitmix64::new(Seed(7))).unwrap_or_else(|_| panic!());
+    let b = GameSession::deal(config, &map, &mut Splitmix64::new(Seed(7))).unwrap_or_else(|_| panic!());
     assert_eq!(a.state.positions, b.state.positions);
     assert_eq!(a.state.fugitive_pos, b.state.fugitive_pos);
 }
@@ -375,7 +375,7 @@ fn allow_undo_false_blocks_the_stacks() {
     let map = GameMap::bundled().unwrap_or_else(|_| panic!());
     let mut config = GameConfig::for_map(map.meta());
     config.allow_undo = false;
-    let mut session = GameSession::deal(config, &map, &mut StdRng::seed_from_u64(36)).unwrap_or_else(|_| panic!("deal"));
+    let mut session = GameSession::deal(config, &map, &mut Splitmix64::new(Seed(36))).unwrap_or_else(|_| panic!("deal"));
     session.begin().unwrap_or_else(|_| panic!("begin"));
     let hop = session.legal_destinations(&map, Role::Fugitive)[0];
     session.request_move(&map, &request(&session, hop)).unwrap_or_else(|err| panic!("{err}"));

@@ -2,13 +2,13 @@
 
 use crate::ui::style::StyleColor;
 use crate::ui::style::StylePalette;
+use crate::ui::style::style_palette;
 use smearor_commons_color::Color;
-use smearor_commons_color::palette;
 use std::sync::LazyLock;
 
 /// Near-black field, cyan glow family, pink selection.
 pub(crate) static PALETTE: LazyLock<StylePalette> = LazyLock::new(|| {
-    palette! {
+    style_palette! {
         // #05080D - near-black field.
         StyleColor::Paper => Color::<f64>::new(0.02, 0.03, 0.05),
         // #1AF2FF - glow cyan (same as the accent; neon is monochrome-led).

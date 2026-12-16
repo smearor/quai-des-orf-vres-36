@@ -68,13 +68,13 @@ mod tests {
     use qdo36_material::TicketKind;
     use qdo36_moves::MoveKind;
     use qdo36_moves::MoveRequest;
-    use rand::SeedableRng;
-    use rand::rngs::StdRng;
+    use smearor_commons_noise::Seed;
+    use smearor_commons_noise::Splitmix64;
 
     /// A session three moves into a game.
     fn played() -> GameSession {
         let map = GameMap::bundled().unwrap_or_else(|_| panic!("bundled map must load"));
-        let mut session = GameSession::deal(GameConfig::for_map(map.meta()), &map, &mut StdRng::seed_from_u64(36)).unwrap_or_else(|_| panic!("deal"));
+        let mut session = GameSession::deal(GameConfig::for_map(map.meta()), &map, &mut Splitmix64::new(Seed(36))).unwrap_or_else(|_| panic!("deal"));
         session.begin().unwrap_or_else(|_| panic!("begin"));
         for _ in 0..3 {
             let hop = session

@@ -35,12 +35,14 @@ glib.workspace = true
 gtk4.workspace = true
 libadwaita.workspace = true
 librsvg.workspace = true
-rand.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 signal-hook.workspace = true
 smearor-commons-animation.workspace = true
+smearor-commons-noise.workspace = true
+smearor-commons-buffer = { workspace = true, features = ["gtk4"] }
 smearor-commons-color = { workspace = true, features = ["cairo"] }
+smearor-commons-drawing = { workspace = true, features = ["gtk4"] }
 smearor-wrot-rotation.workspace = true
 tangible-objects-model.workspace = true
 smearor-commons-geometry = { workspace = true, features = ["cairo"] }
