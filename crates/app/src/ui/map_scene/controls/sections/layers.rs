@@ -7,8 +7,10 @@ use crate::ui::map_scene::LayerToggle;
 use crate::ui::map_scene::SceneLayers;
 use crate::ui::map_scene::controls::sections::layer_group::LayerGroup;
 use crate::ui::map_scene::controls::widgets::menu_heading;
+use gtk4::Orientation;
+use gtk4::ToggleButton;
+use gtk4::Widget;
 use gtk4::prelude::*;
-use gtk4::{Orientation, ToggleButton, Widget};
 use std::collections::HashMap;
 
 /// The layer drawer content: a toggle button per scene layer,
