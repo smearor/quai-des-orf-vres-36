@@ -50,6 +50,7 @@ mod tests {
         UpstreamEvent {
             kind,
             tangible: None,
+            seat: None,
             set_id: None,
             field_set: None,
             field: None,
