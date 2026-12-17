@@ -211,10 +211,10 @@
 <a href=#211 id=211 data-nosnippet>211</a><span class="attr">#[cfg(test)]
 <a href=#212 id=212 data-nosnippet>212</a></span><span class="kw">mod </span>tests {
 <a href=#213 id=213 data-nosnippet>213</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#214 id=214 data-nosnippet>214</a>    <span class="kw">use </span>std::path::PathBuf;
-<a href=#215 id=215 data-nosnippet>215</a>
-<a href=#216 id=216 data-nosnippet>216</a>    <span class="kw">fn </span>fonts() -&gt; FontRegistry {
-<a href=#217 id=217 data-nosnippet>217</a>        <span class="kw">let </span>dir = PathBuf::from(<span class="macro">concat!</span>(<span class="macro">env!</span>(<span class="string">"CARGO_MANIFEST_DIR"</span>), <span class="string">"/../app/resources/fonts"</span>));
+<a href=#214 id=214 data-nosnippet>214</a>
+<a href=#215 id=215 data-nosnippet>215</a>    <span class="kw">fn </span>fonts() -&gt; FontRegistry {
+<a href=#216 id=216 data-nosnippet>216</a>        <span class="kw">let </span>dir = smearor_commons_xdg::AppDirs::new(<span class="string">"qdo36-artwork"</span>).cache_dir_or_default().join(<span class="string">"fonts"</span>);
+<a href=#217 id=217 data-nosnippet>217</a>        qdo36_fonts::QDO36_FONTS.install(<span class="kw-2">&amp;</span>dir);
 <a href=#218 id=218 data-nosnippet>218</a>        FontRegistry::load(<span class="kw-2">&amp;</span>dir)
 <a href=#219 id=219 data-nosnippet>219</a>    }
 <a href=#220 id=220 data-nosnippet>220</a>

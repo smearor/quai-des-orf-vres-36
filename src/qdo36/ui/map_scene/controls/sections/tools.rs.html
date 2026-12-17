@@ -3,7 +3,7 @@
 <a href=#3 id=3 data-nosnippet>3</a></span><span class="kw">use </span><span class="kw">crate</span>::l10n::L10n;
 <a href=#4 id=4 data-nosnippet>4</a><span class="kw">use </span><span class="kw">crate</span>::labels::Labels;
 <a href=#5 id=5 data-nosnippet>5</a><span class="kw">use </span><span class="kw">crate</span>::mcp_bridge;
-<a href=#6 id=6 data-nosnippet>6</a><span class="kw">use </span><span class="kw">crate</span>::ui::map_scene::controls::widgets::action_row;
+<a href=#6 id=6 data-nosnippet>6</a><span class="kw">use </span><span class="kw">crate</span>::ui::map_scene::controls::widgets::action_button;
 <a href=#7 id=7 data-nosnippet>7</a><span class="kw">use </span>gtk4::Orientation;
 <a href=#8 id=8 data-nosnippet>8</a><span class="kw">use </span>gtk4::prelude::<span class="kw-2">*</span>;
 <a href=#9 id=9 data-nosnippet>9</a><span class="kw">use </span>tracing::debug;
@@ -19,7 +19,7 @@
 <a href=#19 id=19 data-nosnippet>19</a>        .margin_start(<span class="number">10</span>)
 <a href=#20 id=20 data-nosnippet>20</a>        .margin_end(<span class="number">10</span>)
 <a href=#21 id=21 data-nosnippet>21</a>        .build();
-<a href=#22 id=22 data-nosnippet>22</a>    <span class="kw">let </span>shot_all = action_row(l10n, qdo36_icons::icon_names::QDO_CAMERA_SYMBOLIC, Labels::ControlsShotAll);
+<a href=#22 id=22 data-nosnippet>22</a>    <span class="kw">let </span>shot_all = action_button(l10n, qdo36_icons::icon_names::QDO_CAMERA_SYMBOLIC, Labels::ControlsShotAll);
 <a href=#23 id=23 data-nosnippet>23</a>    shot_all.connect_clicked(<span class="kw">move </span>|<span class="kw">_</span>| {
 <a href=#24 id=24 data-nosnippet>24</a>        <span class="macro">debug!</span>(<span class="string">"tools menu: take-screenshot clicked"</span>);
 <a href=#25 id=25 data-nosnippet>25</a>        <span class="comment">// Schedules on after-paint: the menu toggle just
@@ -27,7 +27,7 @@
 <a href=#27 id=27 data-nosnippet>27</a>        </span>mcp_bridge::save_shot(<span class="prelude-val">None</span>);
 <a href=#28 id=28 data-nosnippet>28</a>    });
 <a href=#29 id=29 data-nosnippet>29</a>    list.append(<span class="kw-2">&amp;</span>shot_all);
-<a href=#30 id=30 data-nosnippet>30</a>    <span class="kw">let </span>shot_area = action_row(l10n, qdo36_icons::icon_names::QDO_CROP_SYMBOLIC, Labels::ControlsShotArea);
+<a href=#30 id=30 data-nosnippet>30</a>    <span class="kw">let </span>shot_area = action_button(l10n, qdo36_icons::icon_names::QDO_CROP_SYMBOLIC, Labels::ControlsShotArea);
 <a href=#31 id=31 data-nosnippet>31</a>    shot_area.connect_clicked(<span class="kw">move </span>|<span class="kw">_</span>| {
 <a href=#32 id=32 data-nosnippet>32</a>        <span class="macro">debug!</span>(<span class="string">"tools menu: select-area clicked, arming"</span>);
 <a href=#33 id=33 data-nosnippet>33</a>        mcp_bridge::arm_area_shot();

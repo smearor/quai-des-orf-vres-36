@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["QDO36_FONTS"]};

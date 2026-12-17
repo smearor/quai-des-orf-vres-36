@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["bundled_fonts_dir","install"]};
+window.SIDEBAR_ITEMS = {"fn":["install"]};
