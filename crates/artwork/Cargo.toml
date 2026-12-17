@@ -11,13 +11,16 @@ description = "Artwork generator for Quai des Orfèvres 36: parametrized SVG mas
 [features]
 default = ["cli"]
 cli = ["dep:clap", "dep:miette", "outline"]
-outline = ["dep:fontdb", "dep:rustybuzz"]
+outline = ["dep:fontdb", "dep:rustybuzz", "dep:qdo36-fonts", "dep:smearor-commons-font", "dep:smearor-commons-xdg"]
 
 [dependencies]
 serde.workspace = true
 smearor-commons-color.workspace = true
 thiserror.workspace = true
 toml.workspace = true
+qdo36-fonts = { workspace = true, optional = true }
+smearor-commons-font = { workspace = true, optional = true, features = ["fontconfig"] }
+smearor-commons-xdg = { workspace = true, optional = true }
 clap = { workspace = true, optional = true }
 miette = { workspace = true, optional = true }
 fontdb = { workspace = true, optional = true }

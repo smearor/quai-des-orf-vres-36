@@ -419,6 +419,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f7f11958434c85b6efac08f8299dc08bd263184ce080232e2168940cda4368e"
 
 [[package]]
+name = "comic-neue"
+version = "0.1.0"
+source = "git+https://github.com/smearor/comic-neue-rs#f5e6e424d62fdde76496ec4661654ff0fcd6dbbd"
+dependencies = [
+ "smearor-commons-font",
+]
+
+[[package]]
 name = "concurrent-queue"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -467,6 +475,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77745e017f5edba1a9c1d854f6f3a52dac8a12dd5af5d2f54aecf61e43d80d30"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "cormorant-garamond"
+version = "0.1.0"
+source = "git+https://github.com/smearor/cormorant-garamond-rs#42f94a53fedb2e4714e93809f029caa6e20e2f05"
+dependencies = [
+ "smearor-commons-font",
+]
+
+[[package]]
+name = "courier-prime"
+version = "0.1.0"
+source = "git+https://github.com/smearor/courier-prime-rs#428c5ed0b414b52b2a697ce29eab7797ea54a793"
+dependencies = [
+ "smearor-commons-font",
 ]
 
 [[package]]
@@ -788,6 +812,14 @@ name = "dyn-clone"
 version = "1.0.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
+
+[[package]]
+name = "ebgaramond"
+version = "0.1.0"
+source = "git+https://github.com/smearor/ebgaramond-rs#24f1a73e6ce4cd6f272a09e68c61b9f3152fa4ce"
+dependencies = [
+ "smearor-commons-font",
+]
 
 [[package]]
 name = "either"
@@ -2422,6 +2454,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
+name = "orbitron"
+version = "0.1.0"
+source = "git+https://github.com/smearor/orbitron-rs#67fad59096f7c8f71c26249ed3385ddcc541b37a"
+dependencies = [
+ "smearor-commons-font",
+]
+
+[[package]]
 name = "ouroboros"
 version = "0.18.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2536,6 +2576,14 @@ name = "pastey"
 version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2ee67f1008b1ba2321834326597b8e186293b049a023cdef258527550b9935b4"
+
+[[package]]
+name = "patrick-hand"
+version = "0.1.0"
+source = "git+https://github.com/smearor/patrick-hand-rs#868749658a978359bc14abe50bb84ed05f7c6b82"
+dependencies = [
+ "smearor-commons-font",
+]
 
 [[package]]
 name = "percent-encoding"
@@ -2774,6 +2822,7 @@ dependencies = [
  "gtk4",
  "libadwaita",
  "librsvg",
+ "qdo36-fonts",
  "qdo36-host",
  "qdo36-icons",
  "qdo36-map",
@@ -2811,11 +2860,28 @@ dependencies = [
  "clap",
  "fontdb",
  "miette",
+ "qdo36-fonts",
  "rustybuzz",
  "serde",
  "smearor-commons-color",
+ "smearor-commons-font",
+ "smearor-commons-xdg",
  "thiserror 2.0.21",
  "toml",
+]
+
+[[package]]
+name = "qdo36-fonts"
+version = "0.1.0"
+dependencies = [
+ "comic-neue",
+ "cormorant-garamond",
+ "courier-prime",
+ "ebgaramond",
+ "orbitron",
+ "patrick-hand",
+ "share-tech-mono",
+ "smearor-commons-font",
 ]
 
 [[package]]
@@ -3602,6 +3668,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f40ca3c46823713e0d4209592e8d6e826aa57e928f09752619fc696c499637f6"
 dependencies = [
  "lazy_static",
+]
+
+[[package]]
+name = "share-tech-mono"
+version = "0.1.0"
+source = "git+https://github.com/smearor/share-tech-mono-rs#8b446b4c2e582083dedb4b28b3247a4719f90a23"
+dependencies = [
+ "smearor-commons-font",
 ]
 
 [[package]]

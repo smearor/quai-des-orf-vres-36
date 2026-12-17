@@ -34,9 +34,6 @@ pub enum ArtworkError {
         /// The attribute that was not found on the element.
         attribute: String,
     },
-    /// Text outlining is enabled but no `fonts_dir` is configured.
-    #[error("`outline` enabled but no `fonts_dir` configured in variants.toml")]
-    MissingFontsDir,
     /// No bundled font face matches the requested family/weight.
     #[error("no bundled font face matches family `{family}`")]
     MissingFontFamily {

@@ -4,7 +4,6 @@
 
 city = "paris"
 style = "comic"
-fonts_dir = "../../../../app/resources/fonts"
 outline = true
 
 # Detective pawn discs (comic).

@@ -23,7 +23,6 @@ use gtk4::CssProvider;
 use gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION;
 use gtk4::prelude::*;
 use gtk4::style_context_add_provider_for_display;
-use libadwaita as adw;
 use libadwaita::Application;
 use qdo36_icons::Qdo36Icons;
 use qdo36_map::City;

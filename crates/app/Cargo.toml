@@ -20,6 +20,7 @@ qdo36-session.workspace = true
 qdo36-host.workspace = true
 qdo36-undo.workspace = true
 qdo36-tangibles.workspace = true
+qdo36-fonts.workspace = true
 qdo36-icons.workspace = true
 qdo36-mcp.workspace = true
 

@@ -18,7 +18,6 @@
 # Namespace segments substituted into output templates as {city}/{style}.
 city = "paris"
 style = "belle-epoque"
-fonts_dir = "../../../../app/resources/fonts"
 outline = true
 
 [[asset]]

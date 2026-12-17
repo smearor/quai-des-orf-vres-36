@@ -211,10 +211,10 @@ fn outline_text_element(tag: &str, content: &str, fonts: &FontRegistry) -> Resul
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::PathBuf;
 
     fn fonts() -> FontRegistry {
-        let dir = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../app/resources/fonts"));
+        let dir = smearor_commons_xdg::AppDirs::new("qdo36-artwork").cache_dir_or_default().join("fonts");
+        qdo36_fonts::QDO36_FONTS.install(&dir);
         FontRegistry::load(&dir)
     }
 

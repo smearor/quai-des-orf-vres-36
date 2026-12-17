@@ -1,7 +1,7 @@
 //! Bundled font registry used by the text-outlining pass.
 //!
-//! Loads every TTF found below the shared `resources/fonts` directory into
-//! a [`fontdb::Database`] and resolves CSS-style `font-family` stacks plus
+//! Loads every font file found below a fonts directory into a
+//! [`fontdb::Database`] and resolves CSS-style `font-family` stacks plus
 //! `font-weight` values to concrete faces for shaping.
 
 use crate::error::ArtworkError;
@@ -57,5 +57,31 @@ impl FontRegistry {
         self.db
             .with_face_data(id, f)
             .ok_or_else(|| ArtworkError::MissingFontFamily { family: format!("id {id}") })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Extracts the embedded `QDO36_FONTS` palette, loads it into the
+    /// registry and resolves one face per bundled family - the same
+    /// pipeline `generate` drives for the default `fonts_dir`.
+    #[test]
+    fn embedded_palette_resolves_all_families() {
+        let dir = std::env::temp_dir().join("qdo36-artwork-fonts-test");
+        qdo36_fonts::QDO36_FONTS.install(&dir);
+        let registry = FontRegistry::load(&dir);
+        for (family, weight) in [
+            ("Patrick Hand", 400),
+            ("Comic Neue", 700),
+            ("Cormorant Garamond", 500),
+            ("EB Garamond", 700),
+            ("Courier Prime", 400),
+            ("Orbitron", 900),
+            ("Share Tech Mono", 400),
+        ] {
+            assert!(registry.face_id(family, weight).is_ok(), "no face for {family} @ {weight}");
+        }
     }
 }

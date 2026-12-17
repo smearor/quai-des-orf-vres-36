@@ -1,0 +1,19 @@
+[package]
+name = "qdo36-fonts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "The Quai des Orfevres 36 font palette - the game's seven OFL families composed into one `EmbeddedFonts` set."
+
+[dependencies]
+comic-neue.workspace = true
+cormorant-garamond.workspace = true
+courier-prime.workspace = true
+ebgaramond.workspace = true
+orbitron.workspace = true
+patrick-hand.workspace = true
+share-tech-mono.workspace = true
+smearor-commons-font.workspace = true

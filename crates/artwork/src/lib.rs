@@ -53,11 +53,16 @@ pub fn generate(config_path: &Path, out_dir: &Path) -> Result<Vec<PathBuf>, Artw
     let masters_dir = config_path.parent().unwrap_or(Path::new("."));
     #[cfg(feature = "outline")]
     let fonts = if spec.outline.unwrap_or(true) {
-        let fonts_dir = spec
-            .fonts_dir
-            .as_deref()
-            .map(|dir| masters_dir.join(dir))
-            .ok_or(ArtworkError::MissingFontsDir)?;
+        let fonts_dir = match &spec.fonts_dir {
+            Some(dir) => masters_dir.join(dir),
+            // Default: the embedded QDO36 palette extracted to the
+            // tool's font cache - `install` only rewrites stale files.
+            None => {
+                let dir = smearor_commons_xdg::AppDirs::new("qdo36-artwork").cache_dir_or_default().join("fonts");
+                qdo36_fonts::QDO36_FONTS.install(&dir);
+                dir
+            }
+        };
         Some(fonts::FontRegistry::load(&fonts_dir))
     } else {
         None

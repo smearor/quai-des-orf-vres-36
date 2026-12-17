@@ -14,6 +14,7 @@ homepage = "https://github.com/smearor/quai-des-orf-vres-36"
 [workspace.dependencies]
 # workspace crates
 qdo36-artwork = { path = "crates/artwork" }
+qdo36-fonts = { path = "crates/fonts" }
 qdo36-map = { path = "crates/map" }
 qdo36-material = { path = "crates/material" }
 qdo36-moves = { path = "crates/moves" }
@@ -52,6 +53,14 @@ glib = "0.22"
 cairo-rs = "0.22"
 gdk4 = "0.11"
 smearor-wrot-rotation = "0.2"
+# font families
+comic-neue = { git = "https://github.com/smearor/comic-neue-rs", features = ["regular", "bold"] }
+cormorant-garamond = { git = "https://github.com/smearor/cormorant-garamond-rs", features = ["medium", "bold"] }
+courier-prime = { git = "https://github.com/smearor/courier-prime-rs", features = ["regular", "bold"] }
+ebgaramond = { git = "https://github.com/smearor/ebgaramond-rs", features = ["regular", "bold"] }
+orbitron = { git = "https://github.com/smearor/orbitron-rs", features = ["medium", "bold", "black"] }
+patrick-hand = { git = "https://github.com/smearor/patrick-hand-rs", features = ["regular"] }
+share-tech-mono = { git = "https://github.com/smearor/share-tech-mono-rs", features = ["regular"] }
 # icons & fonts (git deps until 0.6 is published)
 fonts-rs-generator = { git = "https://github.com/smearor/fonts-rs.git" }
 fonts-rs-model = { git = "https://github.com/smearor/fonts-rs.git" }
